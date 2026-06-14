@@ -1,0 +1,523 @@
+.sales-page-head{
+    margin-bottom: 18px;
+}
+
+.sales-page-head h1{
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 4px;
+    line-height: 1.2;
+}
+
+.sales-page-head p{
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.sales-page-head p span{
+    margin: 0 6px;
+}
+
+.comparison-panel,
+.financial-summary-panel,
+.overall-profit-card{
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.comparison-header{
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.revenue-header{
+    background: rgba(45, 84, 144, 0.18);
+}
+
+.profit-header{
+    background: rgba(39, 82, 124, 0.24);
+}
+
+.loss-header{
+    background: rgba(91, 52, 94, 0.24);
+}
+
+.comparison-icon{
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.revenue-icon{
+    background: rgba(34, 211, 238, 0.12);
+    color: #22d3ee;
+}
+
+.profit-icon{
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+}
+
+.loss-icon{
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+.comparison-header h3{
+    margin: 0 0 2px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.comparison-header p{
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.comparison-body{
+    padding: 18px 20px;
+}
+
+.branch-rank-card{
+    background: rgba(255,255,255,0.01);
+    border: 1px solid rgba(52, 66, 108, 0.9);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.branch-rank-card:last-child{
+    margin-bottom: 0;
+}
+
+.top-rank-card{
+    box-shadow: inset 0 0 0 1px rgba(255, 208, 0, 0.06);
+}
+
+.profit-highlight{
+    border-color: #1fd07c;
+}
+
+.branch-rank-left{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rank-circle{
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(34, 211, 238, 0.14);
+    color: #22d3ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.rank-one{
+    background: #ffc400;
+    color: #111827;
+}
+
+.profit-rank{
+    background: rgba(34, 197, 94, 0.14);
+    color: #4ade80;
+}
+
+.loss-rank{
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+}
+
+.branch-name-wrap{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.branch-name-wrap i{
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.branch-amount{
+    text-align: right;
+}
+
+.branch-amount small{
+    display: block;
+    color: #9fb1d7;
+    font-size: 11px;
+    margin-bottom: 4px;
+    letter-spacing: .04em;
+}
+
+.branch-amount strong{
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.revenue-text strong{
+    color: #2ad2ff;
+}
+
+.profit-text strong{
+    color: #32e57d;
+}
+
+.loss-text strong{
+    color: #ff6262;
+}
+
+.comparison-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.overall-profit-card{
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.overall-label{
+    display: block;
+    color: #b4c1dc;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    margin-bottom: 6px;
+}
+
+.overall-profit-value-row{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.overall-profit-value-row h2{
+    margin: 0;
+    font-size: 42px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.overall-profit-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(34, 197, 94, 0.14);
+    color: #4ade80;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.overall-profit-left p{
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.overall-profit-icon{
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: rgba(34, 197, 94, 0.12);
+    color: #53ef8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    flex-shrink: 0;
+}
+
+.branch-select-section{
+    margin-bottom: 18px;
+}
+
+.branch-select-section label{
+    display: block;
+    color: #b4c1dc;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: .04em;
+}
+
+.branch-select-wrap{
+    position: relative;
+    max-width: 400px;
+}
+
+.financial-select{
+    width: 100%;
+    height: 54px;
+    border: 1px solid #22d3ee;
+    border-radius: 14px;
+    background: var(--card-bg);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 18px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+.branch-select-wrap i{
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #22d3ee;
+    pointer-events: none;
+    font-size: 14px;
+}
+
+.financial-summary-header{
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.financial-summary-header i{
+    color: #22d3ee;
+    font-size: 20px;
+}
+
+.financial-summary-header h3{
+    margin: 0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.financial-grid{
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.financial-card{
+    background: rgba(255,255,255,0.01);
+    border: 1px solid rgba(52, 66, 108, 0.9);
+    border-radius: 16px;
+    padding: 18px 20px;
+}
+
+.financial-card-top{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.financial-icon{
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.revenue-icon-card{
+    background: rgba(34, 211, 238, 0.12);
+    color: #22d3ee;
+}
+
+.salary-icon-card{
+    background: rgba(245, 158, 11, 0.14);
+    color: #fbbf24;
+}
+
+.cost-icon-card{
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+}
+
+.profit-icon-card{
+    background: rgba(34, 197, 94, 0.14);
+    color: #4ade80;
+}
+
+.financial-card small{
+    color: #b4c1dc;
+    font-size: 12px;
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: .04em;
+}
+
+.financial-card h4{
+    margin: 0;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.financial-card p{
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.profit-highlight-card{
+    border-color: #28d67f;
+    box-shadow: inset 0 0 0 1px rgba(40, 214, 127, 0.04);
+}
+
+.profit-highlight-card h4{
+    color: #32e57d;
+}
+
+.calculation-box{
+    margin: 0 20px 20px;
+    background: rgba(43, 74, 114, 0.18);
+    border: 1px solid rgba(52, 105, 155, 0.4);
+    border-radius: 14px;
+    padding: 16px 18px;
+}
+
+.calculation-box h5{
+    margin: 0 0 8px;
+    color: #d9e6ff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.calculation-box p{
+    margin: 0;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+@media (max-width: 1200px){
+    .comparison-grid{
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 991px){
+    .overall-profit-card{
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .financial-grid{
+        grid-template-columns: 1fr;
+    }
+
+    .overall-profit-value-row h2{
+        font-size: 34px;
+    }
+
+    .overall-profit-icon{
+        width: 74px;
+        height: 74px;
+        font-size: 32px;
+    }
+}
+
+@media (max-width: 767px){
+    .sales-page-head h1{
+        font-size: 24px;
+    }
+
+    .sales-page-head p{
+        font-size: 11px;
+    }
+
+    .branch-rank-card{
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .branch-amount{
+        text-align: left;
+    }
+
+    .overall-profit-value-row h2{
+        font-size: 30px;
+    }
+
+    .comparison-header,
+    .comparison-body,
+    .financial-summary-header,
+    .financial-grid{
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .calculation-box{
+        margin-left: 16px;
+        margin-right: 16px;
+        margin-bottom: 16px;
+        padding: 14px 16px;
+    }
+
+    .branch-name-wrap{
+        font-size: 14px;
+    }
+
+    .branch-amount strong{
+        font-size: 16px;
+    }
+
+    .financial-card h4{
+        font-size: 17px;
+    }
+
+    .financial-card p,
+    .calculation-box p{
+        font-size: 13px;
+    }
+}

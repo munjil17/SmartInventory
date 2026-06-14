@@ -1,0 +1,236 @@
+.filter-tabs-wrap{
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    overflow: visible; /* FIXED: allow dropdown to overflow */
+    margin-top: 22px;
+    margin-top: 22px;
+}
+
+.filter-tabs{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.filter-tab{
+    min-height: 46px;
+    padding: 0 18px;
+    border: 1px solid #33405F;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.filter-tab:hover{
+    color: #ffffff;
+    border-color: #3d4f7e;
+    background: rgba(255,255,255,.03);
+}
+
+.filter-tab.active{
+    background: linear-gradient(90deg, #24dcc5, #3c8df4);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.filter-toolbar{
+    padding: 18px;
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) 210px 160px;
+    gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.filter-table-wrap{
+    width: 100%;
+}
+
+.filter-table{
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: rgba(44, 55, 87, 0.85);
+    min-width: 1200px;
+}
+
+.filter-table thead th{
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: .04em;
+    padding: 15px 16px;
+    background: rgba(255,255,255,.01);
+    border-bottom: 1px solid rgba(44,55,87,.85);
+    white-space: nowrap;
+}
+
+.filter-table tbody td{
+    padding: 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(44,55,87,.85);
+    font-size: 14px;
+}
+
+.filter-table tbody tr:hover{
+    background: rgba(255,255,255,.015);
+}
+
+.rank-badge{
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(79,125,243,.12);
+    color: #cfd8f7;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.product-status-badge{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 84px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.top-badge{
+    background: rgba(34,197,94,.14);
+    color: #4ade80;
+}
+
+.low-badge{
+    background: rgba(239,68,68,.14);
+    color: #ff7b88;
+}
+
+.aged-badge{
+    background: rgba(124,58,237,.18);
+    color: #c084fc;
+}
+
+.soon-expiry-badge{
+    background: rgba(245,158,11,.16);
+    color: #fbbf24;
+}
+
+.expired-badge{
+    background: rgba(239,68,68,.18);
+    color: #f87171;
+}
+
+.average-badge{
+    background: rgba(124,137,166,.18);
+    color: #c6cedd;
+}
+
+.actions-column{
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    width: 120px;
+    min-width: 120px;
+}
+
+.action-btn-group{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.action-btn-group form{
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-action-btn{
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    padding: 0;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.icon-action-btn i{
+    line-height: 1;
+    font-size: 15px;
+}
+
+.view-btn{
+    border-color: #06b6d4;
+    color: #22d3ee;
+}
+
+.edit-btn{
+    border-color: #4f7df3;
+    color: #73a0ff;
+}
+
+.delete-btn{
+    border-color: #ef4444;
+    color: #f87171;
+    background: transparent;
+}
+
+.view-btn:hover,
+.edit-btn:hover,
+.delete-btn:hover{
+    opacity: .92;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 991px){
+    .filter-toolbar{
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-toolbar .add-product-btn{
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+@media (max-width: 767px){
+    .filter-tabs{
+        padding: 16px;
+    }
+
+    .filter-toolbar{
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .filter-tab,
+    .filter-toolbar .select-wrap,
+    .filter-toolbar .add-product-btn{
+        width: 100%;
+    }
+}
