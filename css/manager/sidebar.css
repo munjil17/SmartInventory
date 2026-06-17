@@ -1,3 +1,18 @@
+.dashboard-layout {
+    display: flex;
+}
+
+.dashboard-main {
+    width: calc(100% - 230px);
+    margin-left: 230px;
+    min-height: 100vh;
+}
+
+.dashboard-content {
+    padding: 18px;
+    max-width: 1550px;
+}
+
 .sidebar{
     width: 230px;
     height: 100vh;
@@ -162,6 +177,11 @@
 }
 
 @media (max-width: 991px){
+    .dashboard-main {
+        width: 100%;
+        margin-left: 0;
+    }
+
     .sidebar{
         left: -230px;
     }

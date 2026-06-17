@@ -31,10 +31,29 @@ if ($current_tab === 'overview') {
                 o.outlet_name,
                 op.available_stock AS total_qty,
                 op.reorder_threshold AS threshold,
-                op.status AS op_status
+                op.status AS op_status,
+                COALESCE(s.supplier_name, 'N/A') AS supplier_name
             FROM outlet_products op
             JOIN products p ON p.id = op.product_id
             JOIN outlets o ON o.id = op.outlet_id
+            LEFT JOIN product_batches latest_batch
+                ON latest_batch.batch_id = (
+                    SELECT pb.batch_id
+                    FROM product_batches pb
+                    WHERE pb.product_id = op.product_id
+                      AND pb.outlet_id = op.outlet_id
+                    ORDER BY
+                        CASE
+                            WHEN pb.quantity_available > 0 AND pb.status = 'Available' THEN 0
+                            WHEN pb.quantity_available > 0 THEN 1
+                            WHEN pb.status = 'Available' THEN 2
+                            ELSE 3
+                        END,
+                        pb.received_date DESC,
+                        pb.batch_id DESC
+                    LIMIT 1
+                )
+            LEFT JOIN suppliers s ON s.id = latest_batch.supplier_id
             WHERE p.status = 'Active'
             ORDER BY p.product_name ASC, o.outlet_name ASC";
 
@@ -70,7 +89,7 @@ if ($current_tab === 'overview') {
                 "name"      => $r['product_name'],
                 "sku"       => $r['sku_code'],
                 "branch"    => $r['outlet_name'],
-                "supplier"  => 'N/A',
+                "supplier"  => $r['supplier_name'] ?? 'N/A',
                 "qty"       => $qty,
                 "unit"      => $r['unit'],
                 "threshold" => $thresh,
@@ -111,9 +130,28 @@ if ($current_tab === 'overview') {
                     p.unit,
                     op.available_stock AS total_quantity,
                     op.reorder_threshold,
-                    op.status AS op_status
+                    op.status AS op_status,
+                    COALESCE(s.supplier_name, 'N/A') AS supplier_name
                 FROM outlet_products op
                 JOIN products p ON p.id = op.product_id
+                LEFT JOIN product_batches latest_batch
+                    ON latest_batch.batch_id = (
+                        SELECT pb.batch_id
+                        FROM product_batches pb
+                        WHERE pb.product_id = op.product_id
+                          AND pb.outlet_id = op.outlet_id
+                        ORDER BY
+                            CASE
+                                WHEN pb.quantity_available > 0 AND pb.status = 'Available' THEN 0
+                                WHEN pb.quantity_available > 0 THEN 1
+                                WHEN pb.status = 'Available' THEN 2
+                                ELSE 3
+                            END,
+                            pb.received_date DESC,
+                            pb.batch_id DESC
+                        LIMIT 1
+                    )
+                LEFT JOIN suppliers s ON s.id = latest_batch.supplier_id
                 WHERE op.outlet_id = ? AND p.status = 'Active'
                 ORDER BY p.product_name ASC";
 
@@ -135,7 +173,7 @@ if ($current_tab === 'overview') {
                     "name"      => $r['product_name'],
                     "sku"       => $r['sku_code'],
                     "unit"      => $r['unit'],
-                    "supplier"  => 'N/A',
+                    "supplier"  => $r['supplier_name'] ?? 'N/A',
                     "qty"       => $qty,
                     "threshold" => $thresh,
                     "status"    => $status,
@@ -161,7 +199,7 @@ if ($current_tab === 'overview') {
     <link rel="stylesheet" href="../../../css/admin/sidebar.css">
     <link rel="stylesheet" href="../../../css/admin/topbar.css">
     <link rel="stylesheet" href="../../../css/admin/dashboard.css">
-    <link rel="stylesheet" href="../../../css/admin/stock-management.css?v=1781234337">
+    <link rel="stylesheet" href="../../../css/admin/stock-management.css?v=99">
 </head>
 <body>
 <div class="dashboard-layout">

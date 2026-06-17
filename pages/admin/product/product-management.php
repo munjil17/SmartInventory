@@ -12,6 +12,23 @@ require_once(__DIR__ . '/../../../includes/stock_summary_helper.php');
 $error_message = "";
 $success_message = "";
 
+function stockSupplierExists(mysqli $conn, int $supplier_id): bool
+{
+    $stmt = mysqli_prepare($conn, "SELECT id FROM suppliers WHERE id = ? LIMIT 1");
+
+    if (!$stmt) {
+        return false;
+    }
+
+    mysqli_stmt_bind_param($stmt, "i", $supplier_id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_store_result($stmt);
+    $exists = mysqli_stmt_num_rows($stmt) > 0;
+    mysqli_stmt_close($stmt);
+
+    return $exists;
+}
+
 if (isset($_GET['success']) && $_GET['success'] === 'stock_added') {
     $success_message = "Stock added successfully!";
 }
@@ -22,18 +39,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['main_add_stock_submit
     $supplier_id        = trim($_POST["supplier_id"] ?? "");
     $quantity           = trim($_POST["quantity"] ?? "");
     $buying_price       = trim($_POST["buying_price"] ?? "");
+    $selling_price      = trim($_POST["selling_price"] ?? "");
     $expiry_date        = trim($_POST["expiry_date"] ?? "");
     $reorder_threshold  = trim($_POST["reorder_threshold"] ?? "");
     $received_date      = date("Y-m-d");
 
-    if ($product_id <= 0 || $outlet_id === "" || $quantity === "" || $buying_price === "") {
+    if ($product_id <= 0 || $outlet_id === "" || $quantity === "" || $buying_price === "" || $selling_price === "") {
         $error_message = "Please fill up all required fields.";
     } elseif (!is_numeric($outlet_id) || (int)$outlet_id <= 0) {
         $error_message = "Please select a valid branch.";
+    } elseif ($supplier_id !== "" && (!is_numeric($supplier_id) || (int)$supplier_id <= 0 || !stockSupplierExists($conn, (int)$supplier_id))) {
+        $error_message = "Please select a valid supplier.";
     } elseif (!is_numeric($quantity) || (float)$quantity <= 0) {
         $error_message = "Quantity must be greater than 0.";
     } elseif (!is_numeric($buying_price) || (float)$buying_price < 0) {
         $error_message = "Buying price must be 0 or greater.";
+    } elseif (!is_numeric($selling_price) || (float)$selling_price < 0) {
+        $error_message = "Selling price must be 0 or greater.";
     } elseif ($reorder_threshold !== "" && (!is_numeric($reorder_threshold) || (float)$reorder_threshold < 0)) {
         $error_message = "Reorder threshold must be 0 or greater.";
     } else {
@@ -44,6 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['main_add_stock_submit
 
         $q_val       = (float)$quantity;
         $b_price     = (float)$buying_price;
+        $s_price     = (float)$selling_price;
         $total_price = $q_val * $b_price;
 
         mysqli_begin_transaction($conn);
@@ -97,12 +120,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['main_add_stock_submit
                     quantity_received,
                     quantity_available,
                     buying_price,
+                    selling_price,
                     total_in_stock_price,
                     total_stock_price,
                     expiry_date,
                     received_date,
                     status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Available')
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Available')
             ";
 
             $insert_stmt = mysqli_prepare($conn, $insert_sql);
@@ -113,7 +137,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['main_add_stock_submit
 
             mysqli_stmt_bind_param(
                 $insert_stmt,
-                "iiisdddddds",
+                "iiisddddddss",
                 $product_id,
                 $outlet_val,
                 $supplier_val,
@@ -121,6 +145,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['main_add_stock_submit
                 $q_val,
                 $q_val,
                 $b_price,
+                $s_price,
                 $total_price,
                 $total_price,
                 $expiry_val,
@@ -205,7 +230,7 @@ require_once(__DIR__ . '/../../../includes/admin/product_list_fetcher.php');
     <link rel="stylesheet" href="../../../css/admin/sidebar.css">
     <link rel="stylesheet" href="../../../css/admin/topbar.css">
     <link rel="stylesheet" href="../../../css/admin/dashboard.css">
-    <link rel="stylesheet" href="../../../css/admin/product-management.css?v=301">
+    <link rel="stylesheet" href="../../../css/admin/product-management.css?v=302">
     <link rel="stylesheet" href="../../../css/admin/product-filter-pages.css?v=2">
 
     <style>
@@ -681,7 +706,28 @@ require_once(__DIR__ . '/../../../includes/admin/product_list_fetcher.php');
 
                         <div class="stock-form-group">
                             <label>
-                                Total Price <em>(Auto)</em>
+                                Selling Price / Unit <span>*</span>
+                            </label>
+
+                            <div class="stock-addon-input">
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    inputmode="decimal"
+                                    name="selling_price"
+                                    id="main_selling_price"
+                                    required
+                                    placeholder="0.00"
+                                >
+
+                                <strong>৳</strong>
+                            </div>
+                        </div>
+
+                        <div class="stock-form-group">
+                            <label>
+                                Total Cost Price <em>(Auto)</em>
                             </label>
 
                             <div class="stock-addon-input readonly">
@@ -769,8 +815,10 @@ require_once(__DIR__ . '/../../../includes/admin/product_list_fetcher.php');
 document.addEventListener("DOMContentLoaded", function () {
     const mainQty = document.getElementById("main_qty");
     const mainPrice = document.getElementById("main_price");
+    const mainSellingPrice = document.getElementById("main_selling_price");
     const mainTotal = document.getElementById("main_total_price");
     const mainThreshold = document.getElementById("modalThreshold");
+    const mainForm = document.getElementById("mainAddStockForm");
 
     function blockInvalidNumberInput(input) {
         if (!input) return;
@@ -803,6 +851,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     blockInvalidNumberInput(mainQty);
     blockInvalidNumberInput(mainPrice);
+    blockInvalidNumberInput(mainSellingPrice);
     blockInvalidNumberInput(mainThreshold);
 
     function calcTotal() {
@@ -820,6 +869,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (mainPrice) {
         mainPrice.addEventListener("input", calcTotal);
+    }
+
+    if (mainSellingPrice) {
+        mainSellingPrice.addEventListener("input", function () {
+            mainSellingPrice.setCustomValidity("");
+        });
+    }
+
+    if (mainForm && mainSellingPrice) {
+        mainForm.addEventListener("submit", function (e) {
+            const sellingPrice = parseFloat(mainSellingPrice.value);
+
+            if (mainSellingPrice.value.trim() === "" || Number.isNaN(sellingPrice) || sellingPrice < 0) {
+                mainSellingPrice.setCustomValidity("Selling price must be 0 or greater.");
+                e.preventDefault();
+                mainSellingPrice.reportValidity();
+                return;
+            }
+
+            mainSellingPrice.setCustomValidity("");
+        });
     }
 
     const mainModal = document.getElementById("mainAddStockModal");

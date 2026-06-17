@@ -25,10 +25,6 @@ $pageChild = $pageChild ?? 'Overview';
 
     <div class="topbar-right">
 
-        <div class="search-box">
-            <i class="bi bi-search"></i>
-            <input type="text" placeholder="Search...">
-        </div>
 
                 <?php
         require_once __DIR__ . '/../notification_helper.php';

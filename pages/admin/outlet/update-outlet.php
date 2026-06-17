@@ -150,18 +150,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                     <div class="form-group">
                                         <label class="form-label">Status <span class="required-star">*</span></label>
                                         <?php $post_status = $outlet['status'] ?? 'Active'; ?>
-                                        <div class="custom-select" id="customStatusSelect">
-                                            <div class="custom-select-trigger">
-                                                <span><?php echo htmlspecialchars($post_status); ?></span>
-                                                <i class="bi bi-chevron-down"></i>
-                                            </div>
-                                            <div class="custom-select-menu">
-                                                <div class="custom-select-option <?php echo ($post_status === 'Active') ? 'selected' : ''; ?>" data-value="Active">Active</div>
-                                                <div class="custom-select-option <?php echo ($post_status === 'Inactive') ? 'selected' : ''; ?>" data-value="Inactive">Inactive</div>
-                                                <div class="custom-select-option <?php echo ($post_status === 'Closed') ? 'selected' : ''; ?>" data-value="Closed">Closed</div>
-                                            </div>
-                                            <input type="hidden" name="status" value="<?php echo htmlspecialchars($post_status); ?>" required>
-                                        </div>
+                                        <select name="status" class="form-select premium-select" required>
+                                            <option value="">Select status</option>
+                                            <option value="Active" <?php echo ($post_status === 'Active') ? 'selected' : ''; ?>>Active</option>
+                                            <option value="Inactive" <?php echo ($post_status === 'Inactive') ? 'selected' : ''; ?>>Inactive</option>
+                                            <option value="Closed" <?php echo ($post_status === 'Closed') ? 'selected' : ''; ?>>Closed</option>
+                                        </select>
                                     </div>
 
                                     <div class="form-group full-width">
@@ -189,37 +183,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <script src="../../../js/admin/sidebar.js"></script>
 <script src="../../../js/admin/outlet-management.js"></script>
 <script>
-document.addEventListener('click', function(e) {
-    const customSelects = document.querySelectorAll('.custom-select');
-    customSelects.forEach(select => {
-        if (!select.contains(e.target)) {
-            select.classList.remove('open');
-        }
-    });
-});
 
-document.querySelectorAll('.custom-select-trigger').forEach(trigger => {
-    trigger.addEventListener('click', function() {
-        this.parentElement.classList.toggle('open');
-    });
-});
-
-document.querySelectorAll('.custom-select-option').forEach(option => {
-    option.addEventListener('click', function() {
-        const select = this.closest('.custom-select');
-        const triggerSpan = select.querySelector('.custom-select-trigger span');
-        const hiddenInput = select.querySelector('input[type="hidden"]');
-        
-        select.querySelectorAll('.custom-select-option').forEach(opt => opt.classList.remove('selected'));
-        this.classList.add('selected');
-        
-        const val = this.getAttribute('data-value');
-        triggerSpan.textContent = this.textContent;
-        hiddenInput.value = val;
-        
-        select.classList.remove('open');
-    });
-});
 
 setTimeout(() => {
     const alertBox = document.querySelector('.alert-message');

@@ -87,7 +87,7 @@ $employee_result = mysqli_query($conn, $employee_sql);
     <link rel="stylesheet" href="../../../css/admin/sidebar.css">
     <link rel="stylesheet" href="../../../css/admin/topbar.css">
     <link rel="stylesheet" href="../../../css/admin/dashboard.css">
-    <link rel="stylesheet" href="../../../css/admin/employee-management.css?v=5">
+    <link rel="stylesheet" href="../../../css/admin/employee-management.css?v=6">
 </head>
 <body>
 
@@ -191,39 +191,25 @@ $employee_result = mysqli_query($conn, $employee_sql);
                         <input type="text" id="employeeSearch" placeholder="Search by name, email, or phone...">
                     </div>
 
-                    <div class="custom-select" style="width: 170px;">
-                        <div class="custom-select-trigger">
-                            <span>All Roles</span>
-                            <i class="bi bi-chevron-down"></i>
-                        </div>
-                        <div class="custom-select-menu">
-                            <div class="custom-select-option selected" data-value="all">All Roles</div>
-                            <div class="custom-select-option" data-value="manager">Manager</div>
-                            <div class="custom-select-option" data-value="inventory officer">Inventory Officer</div>
-                            <div class="custom-select-option" data-value="sales staff">Sales Staff</div>
-                            <div class="custom-select-option" data-value="customer service executive">Customer Service Executive</div>
-                            <div class="custom-select-option" data-value="account assistant">Account Assistant</div>
-                            <div class="custom-select-option" data-value="security guard">Security Guard</div>
-                            <div class="custom-select-option" data-value="cashier">Cashier</div>
-                        </div>
-                        <input type="hidden" id="roleFilter" value="all">
-                    </div>
+                    <select id="roleFilter" class="form-select toolbar-select" style="width: 170px;">
+                        <option value="all">All Roles</option>
+                        <option value="manager">Manager</option>
+                        <option value="inventory officer">Inventory Officer</option>
+                        <option value="sales staff">Sales Staff</option>
+                        <option value="customer service executive">Customer Service Executive</option>
+                        <option value="account assistant">Account Assistant</option>
+                        <option value="security guard">Security Guard</option>
+                        <option value="cashier">Cashier</option>
+                    </select>
 
-                    <div class="custom-select" style="width: 170px;">
-                        <div class="custom-select-trigger">
-                            <span>All Branches</span>
-                            <i class="bi bi-chevron-down"></i>
-                        </div>
-                        <div class="custom-select-menu">
-                            <div class="custom-select-option selected" data-value="all">All Branches</div>
-                            <?php foreach ($outlet_options as $outlet) { ?>
-                                <div class="custom-select-option" data-value="<?php echo strtolower(htmlspecialchars($outlet['outlet_name'])); ?>">
-                                    <?php echo htmlspecialchars($outlet['outlet_name']); ?>
-                                </div>
-                            <?php } ?>
-                        </div>
-                        <input type="hidden" id="branchFilter" value="all">
-                    </div>
+                    <select id="branchFilter" class="form-select toolbar-select" style="width: 170px;">
+                        <option value="all">All Branches</option>
+                        <?php foreach ($outlet_options as $outlet) { ?>
+                            <option value="<?php echo strtolower(htmlspecialchars($outlet['outlet_name'])); ?>">
+                                <?php echo htmlspecialchars($outlet['outlet_name']); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
 
                     <a href="add-employee.php" class="add-employee-btn text-decoration-none">
                         <i class="bi bi-person-plus"></i>
@@ -363,35 +349,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (roleFilter) roleFilter.addEventListener("change", filterEmployees);
     if (branchFilter) branchFilter.addEventListener("change", filterEmployees);
 
-    /* Custom Select JS */
-    document.addEventListener('click', function(e) {
-        document.querySelectorAll('.custom-select').forEach(function(cs) {
-            if (!cs.contains(e.target)) cs.classList.remove('open');
-        });
-    });
 
-    document.querySelectorAll('.custom-select-trigger').forEach(function(trigger) {
-        trigger.addEventListener('click', function() {
-            var parent = this.closest('.custom-select');
-            var wasOpen = parent.classList.contains('open');
-            document.querySelectorAll('.custom-select').forEach(function(cs) { cs.classList.remove('open'); });
-            if (!wasOpen) parent.classList.add('open');
-        });
-    });
-
-    document.querySelectorAll('.custom-select-option').forEach(function(opt) {
-        opt.addEventListener('click', function() {
-            var cs = this.closest('.custom-select');
-            var span = cs.querySelector('.custom-select-trigger span');
-            var hidden = cs.querySelector('input[type="hidden"]');
-            cs.querySelectorAll('.custom-select-option').forEach(function(o) { o.classList.remove('selected'); });
-            this.classList.add('selected');
-            hidden.value = this.getAttribute('data-value');
-            span.textContent = this.textContent.trim();
-            cs.classList.remove('open');
-            hidden.dispatchEvent(new Event('change'));
-        });
-    });
 });
 </script>
 

@@ -1,0 +1,526 @@
+/* =========================================================
+   Manager Stock Reports  v1
+   Manager panel focus color: #4F7DF3
+   ========================================================= */
+
+.stock-report-page {
+    padding-bottom: 60px;
+}
+
+/* ─── Page Head ─────────────────────────────────────────── */
+.stock-page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.stock-page-head h1 {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 850;
+    line-height: 1.15;
+}
+
+.stock-page-head p {
+    margin: 0;
+    color: #8fa7d8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stock-page-head p span {
+    margin: 0 7px;
+}
+
+/* ─── Tabs ──────────────────────────────────────────────── */
+.report-tabs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.report-tab {
+    min-height: 44px;
+    padding: 12px 18px;
+    border-radius: 13px;
+    border: 1px solid rgba(74, 96, 148, 0.7);
+    background: rgba(31, 43, 76, 0.75);
+    color: #cbd8ff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 850;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    transition: all .2s ease;
+}
+
+.report-tab:hover {
+    color: #ffffff;
+    border-color: rgba(79, 125, 243, .75);
+    background: rgba(79, 125, 243, .10);
+}
+
+.report-tab.active {
+    background: linear-gradient(135deg, #4F7DF3, #6366f1);
+    border-color: rgba(79, 125, 243, .95);
+    color: #ffffff;
+    box-shadow: 0 14px 28px rgba(79, 125, 243, .20);
+}
+
+/* ─── KPI Grid ──────────────────────────────────────────── */
+.stock-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.stock-kpi-card {
+    background: rgba(31, 43, 76, 0.76);
+    border: 1px solid rgba(79, 125, 243, 0.45);
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 126px;
+    transition: all .2s ease;
+}
+
+.stock-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(79, 125, 243, .65);
+    background: rgba(37, 52, 91, 0.85);
+}
+
+.stock-kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.stock-kpi-icon.in    { background: rgba(79, 125, 243, .13); color: #4F7DF3;  }
+.stock-kpi-icon.low   { background: rgba(245, 158, 11, .15); color: #fbbf24;  }
+.stock-kpi-icon.out   { background: rgba(248, 113, 113, .14);color: #fb7185;  }
+.stock-kpi-icon.value { background: rgba(34, 197, 94, .14);  color: #4ade80;  }
+
+.stock-kpi-card small {
+    display: block;
+    color: #a9bce6;
+    font-size: 12px;
+    font-weight: 850;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.stock-kpi-card h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1.15;
+}
+
+.stock-kpi-card p {
+    margin: 7px 0 0;
+    color: #8fa7d8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ─── Panel ─────────────────────────────────────────────── */
+.stock-report-panel {
+    background: rgba(31, 43, 76, 0.76);
+    border: 1px solid rgba(79, 125, 243, 0.45);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.stock-panel-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid rgba(79, 125, 243, 0.35);
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    background: rgba(45, 84, 144, 0.14);
+}
+
+.stock-panel-header h3 {
+    margin: 0 0 5px;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 850;
+}
+
+.stock-panel-header p {
+    margin: 0;
+    color: #8fa7d8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stock-panel-header p strong {
+    color: #93b4ff;
+}
+
+/* ─── Export Buttons ────────────────────────────────────── */
+.export-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.export-btn {
+    min-height: 42px;
+    padding: 10px 15px;
+    border-radius: 13px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all .2s ease;
+}
+
+.export-btn.csv {
+    border: 1px solid rgba(34, 197, 94, .65);
+    background: rgba(34, 197, 94, .09);
+    color: #4ade80;
+}
+
+.export-btn.pdf {
+    border: 1px solid rgba(248, 113, 113, .65);
+    background: rgba(248, 113, 113, .09);
+    color: #fb7185;
+}
+
+.export-btn:hover { color: #ffffff; transform: translateY(-1px); }
+.export-btn.csv:hover { background: rgba(34, 197, 94, .16); }
+.export-btn.pdf:hover { background: rgba(248, 113, 113, .16); }
+
+/* ─── Filter Row ────────────────────────────────────────── */
+.stock-filter-row {
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(79, 125, 243, 0.30);
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto 170px auto auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.stock-search-wrap {
+    height: 48px;
+    border-radius: 13px;
+    background: rgba(10, 17, 40, 0.96);
+    border: 1px solid rgba(79, 125, 243, 0.40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.stock-search-wrap:focus-within {
+    border-color: #4F7DF3;
+    box-shadow: 0 0 0 3px rgba(79, 125, 243, .15);
+}
+
+.stock-search-wrap i {
+    color: #7ea6e8;
+    font-size: 18px;
+}
+
+.stock-search-input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.stock-search-input::placeholder { color: #8fa7d8; }
+
+/* ─── Branch Chip (readonly) ────────────────────────────── */
+.stock-branch-chip {
+    height: 48px;
+    border-radius: 13px;
+    background: rgba(79, 125, 243, 0.10);
+    border: 1px solid rgba(79, 125, 243, 0.45);
+    color: #93b4ff;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+}
+
+.stock-branch-chip i { color: #4F7DF3; font-size: 16px; }
+
+/* ─── Status Select ─────────────────────────────────────── */
+.stock-filter-select {
+    height: 48px;
+    border-radius: 13px;
+    background: rgba(10, 17, 40, 0.96);
+    border: 1px solid rgba(79, 125, 243, 0.40);
+    color: #ffffff;
+    padding: 0 13px;
+    font-size: 14px;
+    font-weight: 850;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.stock-filter-select:focus {
+    border-color: #4F7DF3;
+    box-shadow: 0 0 0 3px rgba(79, 125, 243, .15);
+}
+
+.stock-filter-select option { background: #111827; color: #ffffff; }
+
+/* ─── Filter / Reset Buttons ────────────────────────────── */
+.stock-filter-btn,
+.stock-reset-btn {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+}
+
+.stock-filter-btn {
+    border: 1px solid rgba(79, 125, 243, .75);
+    background: rgba(79, 125, 243, .11);
+    color: #4F7DF3;
+    cursor: pointer;
+}
+
+.stock-filter-btn:hover {
+    color: #ffffff;
+    background: rgba(79, 125, 243, .20);
+}
+
+.stock-reset-btn {
+    border: 1px solid rgba(159, 177, 215, 0.35);
+    color: #9fb1d7;
+    background: transparent;
+}
+
+.stock-reset-btn:hover {
+    color: #ffffff;
+    border-color: rgba(79, 125, 243, .65);
+    background: rgba(79, 125, 243, .08);
+}
+
+/* ─── Table ─────────────────────────────────────────────── */
+.stock-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.stock-report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.stock-report-table thead th {
+    background: rgba(45, 84, 144, 0.16);
+    color: #a9c4ff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(79, 125, 243, 0.38);
+    white-space: nowrap;
+}
+
+.stock-report-table tbody td {
+    color: #dce8ff;
+    font-size: 14px;
+    font-weight: 750;
+    padding: 17px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    vertical-align: middle;
+}
+
+.stock-report-table tbody tr:hover td {
+    background: rgba(79, 125, 243, 0.035);
+}
+
+.product-title {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    margin-bottom: 4px;
+}
+
+.product-sku,
+.branch-city {
+    color: #8fa7d8;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.branch-name {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 850;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.branch-name i { color: #4F7DF3; }
+
+.money-cell,
+.stock-cell {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    white-space: nowrap;
+}
+
+/* ─── Status Badges ─────────────────────────────────────── */
+.stock-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.status-in  { color: #4ade80; background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .22); }
+.status-low { color: #fbbf24; background: rgba(245, 158, 11, .13); border: 1px solid rgba(245, 158, 11, .25); }
+.status-out { color: #fb7185; background: rgba(248, 113, 113, .13); border: 1px solid rgba(248, 113, 113, .25); }
+
+/* ─── Empty Row ─────────────────────────────────────────── */
+.empty-stock-row {
+    text-align: center;
+    color: #9fb1d7 !important;
+    font-weight: 800 !important;
+    padding: 32px !important;
+}
+
+.empty-stock-row i { color: #4F7DF3; margin-right: 6px; }
+
+/* ─── No Branch Empty State ─────────────────────────────── */
+.stock-no-branch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    text-align: center;
+    background: rgba(31, 43, 76, 0.55);
+    border: 1px solid rgba(79, 125, 243, 0.35);
+    border-radius: 22px;
+    gap: 16px;
+}
+
+.stock-no-branch-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: rgba(79, 125, 243, .12);
+    border: 1px solid rgba(79, 125, 243, .35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: #4F7DF3;
+}
+
+.stock-no-branch h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.stock-no-branch p {
+    margin: 0;
+    color: #8fa7d8;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+/* ─── Responsive ────────────────────────────────────────── */
+@media (max-width: 1300px) {
+    .stock-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stock-filter-row {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .stock-search-wrap {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767px) {
+    .stock-page-head h1 {
+        font-size: 25px;
+    }
+
+    .stock-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stock-panel-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .export-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .stock-filter-row {
+        grid-template-columns: 1fr;
+    }
+
+    .stock-branch-chip,
+    .stock-filter-select,
+    .stock-filter-btn,
+    .stock-reset-btn {
+        width: 100%;
+    }
+
+    .stock-report-table {
+        min-width: 980px;
+    }
+}

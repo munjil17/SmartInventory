@@ -6,19 +6,21 @@
             <i class="bi bi-list"></i>
         </button>
 
+        <?php
+        $topTitle = $pageTitle ?? 'Staff Dashboard';
+        $topParent = $pageParent ?? 'Dashboard';
+        $topChild = $pageChild ?? ($_SESSION['branch_name'] ?? 'My Branch');
+        ?>
         <div class="page-heading">
-            <h1>Staff Dashboard</h1>
-            <p>Dashboard <span>&gt;</span> Gulshan Branch</p>
+            <h1><?php echo htmlspecialchars($topTitle); ?></h1>
+            <p><?php echo htmlspecialchars($topParent); ?> <span>&gt;</span> <?php echo htmlspecialchars($topChild); ?></p>
         </div>
 
     </div>
 
     <div class="topbar-right">
 
-        <div class="search-box">
-            <i class="bi bi-search"></i>
-            <input type="text" placeholder="Search...">
-        </div>
+
 
                 <?php
         require_once __DIR__ . '/../notification_helper.php';

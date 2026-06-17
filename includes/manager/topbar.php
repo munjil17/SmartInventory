@@ -11,18 +11,27 @@
             <p>
                 <?php echo $pageParent ?? 'Dashboard'; ?>
                 <span>&gt;</span>
-                <?php echo $pageChild ?? 'Gulshan Branch'; ?>
+                <?php
+                    // Dynamic branch name: prefer resolved outlet name over static fallback
+                    $topbar_branch = '';
+                    if (!empty($selectedBranchName) && $selectedBranchName !== 'No Branch Assigned') {
+                        $topbar_branch = $selectedBranchName;
+                    } elseif (!empty($branchName) && $branchName !== 'No Branch Assigned') {
+                        $topbar_branch = $branchName;
+                    } elseif (!empty($_SESSION['branch_name'])) {
+                        $topbar_branch = $_SESSION['branch_name'];
+                    } else {
+                        $topbar_branch = $pageChild ?? '';
+                    }
+                    echo htmlspecialchars($topbar_branch);
+                ?>
             </p>
         </div>
+
 
     </div>
 
     <div class="topbar-right">
-
-        <div class="search-box">
-            <i class="bi bi-search"></i>
-            <input type="text" placeholder="Search...">
-        </div>
 
                 <?php
         require_once __DIR__ . '/../notification_helper.php';

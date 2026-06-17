@@ -1,105 +1,90 @@
-const salesChartCanvas = document.getElementById("salesChart");
+document.addEventListener("DOMContentLoaded", function () {
+    const chartData = window.adminDashboardChartData || {};
+    const canvas = document.getElementById("adminSalesTrendChart");
 
-if (salesChartCanvas) {
-    new Chart(salesChartCanvas, {
+    if (!canvas || typeof Chart === "undefined") {
+        return;
+    }
+
+    const ctx = canvas.getContext("2d");
+
+    Chart.defaults.color = "#9fb1d7";
+    Chart.defaults.borderColor = "rgba(159, 177, 215, 0.14)";
+    Chart.defaults.font.family = "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+    function formatBDT(value) {
+        return "৳" + new Intl.NumberFormat("en-IN", {
+            maximumFractionDigits: 0
+        }).format(Number(value || 0));
+    }
+
+    new Chart(ctx, {
         type: "line",
         data: {
-            labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-            datasets: [{
-                data: [4200, 5800, 4600, 7200, 6400, 9000, 7100],
-                borderColor: "#20C7E8",
-                backgroundColor: "rgba(32,199,232,.10)",
-                tension: 0.45,
-                fill: false,
-                pointRadius: 4,
-                pointHoverRadius: 5,
-                pointBackgroundColor: "#20C7E8",
-                pointBorderColor: "#20C7E8",
-                borderWidth: 2
-            }]
+            labels: chartData.labels || [],
+            datasets: [
+                {
+                    label: "Revenue",
+                    data: chartData.values || [],
+                    borderColor: "#22d3ee",
+                    backgroundColor: "rgba(34, 211, 238, 0.12)",
+                    pointBackgroundColor: "#22d3ee",
+                    pointBorderColor: "#22d3ee",
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 3,
+                    tension: 0.38,
+                    fill: true
+                }
+            ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
             plugins: {
                 legend: {
                     display: false
+                },
+                tooltip: {
+                    backgroundColor: "rgba(10, 17, 40, 0.96)",
+                    titleColor: "#ffffff",
+                    bodyColor: "#d9e6ff",
+                    borderColor: "rgba(34, 211, 238, 0.45)",
+                    borderWidth: 1,
+                    padding: 12,
+                    callbacks: {
+                        label: function (context) {
+                            return " Revenue: " + formatBDT(context.parsed.y);
+                        }
+                    }
                 }
             },
             scales: {
                 x: {
-                    ticks: {
-                        color: "#AAB4C5",
-                        font: {
-                            size: 11
-                        }
-                    },
                     grid: {
-                        color: "rgba(255,255,255,.05)"
+                        color: "rgba(159, 177, 215, 0.10)"
+                    },
+                    ticks: {
+                        color: "#9fb1d7"
                     }
                 },
                 y: {
-                    ticks: {
-                        color: "#AAB4C5",
-                        font: {
-                            size: 11
-                        }
-                    },
+                    beginAtZero: true,
                     grid: {
-                        color: "rgba(255,255,255,.05)"
+                        color: "rgba(159, 177, 215, 0.10)"
+                    },
+                    ticks: {
+                        color: "#9fb1d7",
+                        callback: function (value) {
+                            return Number(value).toLocaleString("en-IN");
+                        }
                     }
                 }
             }
         }
     });
-}
-
-const branchChartCanvas = document.getElementById("branchChart");
-
-if (branchChartCanvas) {
-    new Chart(branchChartCanvas, {
-        type: "bar",
-        data: {
-            labels: ["Downtown", "Mall", "Airport", "Suburb"],
-            datasets: [{
-                data: [45000, 62000, 38000, 51000],
-                backgroundColor: "#20C7E8",
-                borderRadius: 8,
-                borderSkipped: false
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                x: {
-                    ticks: {
-                        color: "#AAB4C5",
-                        font: {
-                            size: 11
-                        }
-                    },
-                    grid: {
-                        color: "rgba(255,255,255,.05)"
-                    }
-                },
-                y: {
-                    ticks: {
-                        color: "#AAB4C5",
-                        font: {
-                            size: 11
-                        }
-                    },
-                    grid: {
-                        color: "rgba(255,255,255,.05)"
-                    }
-                }
-            }
-        }
-    });
-}
+});

@@ -46,6 +46,23 @@ if (!$product) {
 $error_message = "";
 $success_message = "";
 
+function stockSupplierExists(mysqli $conn, int $supplier_id): bool
+{
+    $stmt = mysqli_prepare($conn, "SELECT id FROM suppliers WHERE id = ? LIMIT 1");
+
+    if (!$stmt) {
+        return false;
+    }
+
+    mysqli_stmt_bind_param($stmt, "i", $supplier_id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_store_result($stmt);
+    $exists = mysqli_stmt_num_rows($stmt) > 0;
+    mysqli_stmt_close($stmt);
+
+    return $exists;
+}
+
 if (isset($_GET['success']) && $_GET['success'] === 'added') {
     $success_message = "Stock added successfully!";
 }
@@ -56,18 +73,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['add_stock_submit'])) 
     $supplier_id       = trim($_POST["supplier_id"] ?? "");
     $quantity          = trim($_POST["quantity"] ?? "");
     $buying_price      = trim($_POST["buying_price"] ?? "");
+    $selling_price     = trim($_POST["selling_price"] ?? "");
     $expiry_date       = trim($_POST["expiry_date"] ?? "");
     $reorder_threshold = trim($_POST["reorder_threshold"] ?? "");
     $received_date     = date("Y-m-d");
 
-    if ($outlet_id === "" || $quantity === "" || $buying_price === "") {
+    if ($outlet_id === "" || $quantity === "" || $buying_price === "" || $selling_price === "") {
         $error_message = "Please fill up all required fields.";
     } elseif (!is_numeric($outlet_id) || (int)$outlet_id <= 0) {
         $error_message = "Please select a valid branch.";
+    } elseif ($supplier_id !== "" && (!is_numeric($supplier_id) || (int)$supplier_id <= 0 || !stockSupplierExists($conn, (int)$supplier_id))) {
+        $error_message = "Please select a valid supplier.";
     } elseif (!is_numeric($quantity) || (float)$quantity <= 0) {
         $error_message = "Quantity must be greater than 0.";
     } elseif (!is_numeric($buying_price) || (float)$buying_price < 0) {
         $error_message = "Buying price must be 0 or greater.";
+    } elseif (!is_numeric($selling_price) || (float)$selling_price < 0) {
+        $error_message = "Selling price must be 0 or greater.";
     } elseif ($reorder_threshold !== "" && (!is_numeric($reorder_threshold) || (float)$reorder_threshold < 0)) {
         $error_message = "Reorder threshold must be 0 or greater.";
     } else {
@@ -78,6 +100,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['add_stock_submit'])) 
 
         $q_val       = (float)$quantity;
         $b_price     = (float)$buying_price;
+        $s_price     = (float)$selling_price;
         $total_price = $q_val * $b_price;
 
         mysqli_begin_transaction($conn);
@@ -111,12 +134,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['add_stock_submit'])) 
                     quantity_received,
                     quantity_available,
                     buying_price,
+                    selling_price,
                     total_in_stock_price,
                     total_stock_price,
                     expiry_date,
                     received_date,
                     status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Available')
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Available')
             ";
 
             $insert_stmt = mysqli_prepare($conn, $insert_sql);
@@ -127,7 +151,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['add_stock_submit'])) 
 
             mysqli_stmt_bind_param(
                 $insert_stmt,
-                "iiisdddddds",
+                "iiisddddddss",
                 $product_id,
                 $outlet_val,
                 $supplier_val,
@@ -135,6 +159,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['add_stock_submit'])) 
                 $q_val,
                 $q_val,
                 $b_price,
+                $s_price,
                 $total_price,
                 $total_price,
                 $expiry_val,
@@ -217,6 +242,7 @@ $batches_sql = "
         pb.quantity_received,
         pb.quantity_available,
         pb.buying_price,
+        pb.selling_price,
         pb.total_in_stock_price,
         pb.total_stock_price,
         pb.status,
@@ -373,6 +399,7 @@ if (!$batches_result) {
                                 <th>SUPPLIER</th>
                                 <th>TOTAL STOCK</th>
                                 <th>AVAILABLE STOCK</th>
+                                <th>SELLING PRICE/UNIT</th>
                                 <th>BUYING PRICE/UNIT</th>
                                 <th>IN STOCK VALUE</th>
                                 <th>TOTAL STOCK VALUE</th>
@@ -442,6 +469,10 @@ if (!$batches_result) {
                                         </td>
 
                                         <td>
+                                            ৳<?php echo number_format((float)$row["selling_price"], 2); ?>
+                                        </td>
+
+                                        <td>
                                             ৳<?php echo number_format((float)$row["buying_price"], 2); ?>
                                         </td>
 
@@ -462,7 +493,7 @@ if (!$batches_result) {
                                 <?php } ?>
                             <?php } else { ?>
                                 <tr>
-                                    <td colspan="11" class="text-center py-4 text-light">
+                                    <td colspan="12" class="text-center py-4 text-light">
                                         No stock found for this product.
                                     </td>
                                 </tr>
@@ -571,7 +602,27 @@ if (!$batches_result) {
 
                         <div class="stock-form-group">
                             <label>
-                                Total Price <em>(Auto)</em>
+                                Selling Price / Unit <span>*</span>
+                            </label>
+
+                            <div class="stock-addon-input">
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    inputmode="decimal"
+                                    name="selling_price"
+                                    id="vb_selling_price"
+                                    required
+                                    placeholder="0.00"
+                                >
+                                <strong>৳</strong>
+                            </div>
+                        </div>
+
+                        <div class="stock-form-group">
+                            <label>
+                                Total Cost Price <em>(Auto)</em>
                             </label>
 
                             <div class="stock-addon-input readonly">
@@ -690,11 +741,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (form) {
         const vbQty = form.querySelector('#vb_qty');
         const vbPrice = form.querySelector('#vb_price');
+        const vbSellingPrice = form.querySelector('#vb_selling_price');
         const vbTotal = form.querySelector('#vb_total');
         const vbThreshold = form.querySelector('#vb_threshold');
 
         blockInvalidNumberInput(vbQty);
         blockInvalidNumberInput(vbPrice);
+        blockInvalidNumberInput(vbSellingPrice);
         blockInvalidNumberInput(vbThreshold);
 
         function calcVbTotal() {
@@ -712,6 +765,28 @@ document.addEventListener('DOMContentLoaded', function () {
         if (vbPrice) {
             vbPrice.addEventListener('input', calcVbTotal);
         }
+
+        if (vbSellingPrice) {
+            vbSellingPrice.addEventListener("input", function () {
+                vbSellingPrice.setCustomValidity("");
+            });
+        }
+
+        form.addEventListener("submit", function (e) {
+            const sellingPrice = vbSellingPrice ? parseFloat(vbSellingPrice.value) : NaN;
+
+            if (!vbSellingPrice || vbSellingPrice.value.trim() === "" || Number.isNaN(sellingPrice) || sellingPrice < 0) {
+                if (vbSellingPrice) {
+                    vbSellingPrice.setCustomValidity("Selling price must be 0 or greater.");
+                    vbSellingPrice.reportValidity();
+                }
+
+                e.preventDefault();
+                return;
+            }
+
+            vbSellingPrice.setCustomValidity("");
+        });
     }
 
     <?php if (isset($_GET['add_stock']) && $_GET['add_stock'] == '1') { ?>

@@ -11,7 +11,7 @@ require_once(__DIR__ . '/../../../config.php');
 require_once(__DIR__ . '/../../../includes/admin/product_list_fetcher.php');
 
 
-        $filtered_products = array_filter($all_products, function($p) { return $p['sales_count'] == 0 && $p['quantity_available'] > 0; });
+        $filtered_products = array_filter($all_products, function($p) { return $p['sales_count'] == 0 && $p['total_available_stock'] > 0; });
         usort($filtered_products, function($a, $b) { return $a['sales_count'] <=> $b['sales_count']; });
         $all_products = $filtered_products;
     

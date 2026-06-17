@@ -298,62 +298,41 @@ foreach ($outlet_options as $o) {
                                     <div class="form-group">
                                         <label class="form-label">Designation <span class="required-star">*</span></label>
                                         <?php $cur_des = $employee['designation']; ?>
-                                        <div class="custom-select">
-                                            <div class="custom-select-trigger">
-                                                <span><?php echo $cur_des !== '' ? htmlspecialchars($cur_des) : 'Select designation'; ?></span>
-                                                <i class="bi bi-chevron-down"></i>
-                                            </div>
-                                            <div class="custom-select-menu">
-                                                <?php foreach ($designations as $des) { ?>
-                                                <div class="custom-select-option <?php echo ($cur_des === $des) ? 'selected' : ''; ?>"
-                                                     data-value="<?php echo htmlspecialchars($des); ?>">
+                                        <select name="designation" class="form-select premium-select" required>
+                                            <option value="">Select designation</option>
+                                            <?php foreach ($designations as $des) { ?>
+                                                <option value="<?php echo htmlspecialchars($des); ?>" <?php echo ($cur_des === $des) ? 'selected' : ''; ?>>
                                                     <?php echo htmlspecialchars($des); ?>
-                                                </div>
-                                                <?php } ?>
-                                            </div>
-                                            <input type="hidden" name="designation" value="<?php echo htmlspecialchars($cur_des); ?>">
-                                        </div>
+                                                </option>
+                                            <?php } ?>
+                                        </select>
                                     </div>
 
                                     <!-- Assigned Branch – value = outlet id -->
                                     <div class="form-group">
                                         <label class="form-label">Assigned Branch <span class="required-star">*</span></label>
-                                        <div class="custom-select">
-                                            <div class="custom-select-trigger">
-                                                <span><?php echo htmlspecialchars($form_outlet_label); ?></span>
-                                                <i class="bi bi-chevron-down"></i>
-                                            </div>
-                                            <div class="custom-select-menu">
-                                                <?php foreach ($outlet_options as $o) {
-                                                    $sel = ((int)$o['id'] === $form_outlet_id) ? 'selected' : '';
-                                                    $lbl = $o['outlet_name'] . ' (' . $o['outlet_code'] . ')';
-                                                ?>
-                                                <div class="custom-select-option <?php echo $sel; ?>"
-                                                     data-value="<?php echo (int)$o['id']; ?>">
+                                        <select name="assigned_branch" class="form-select premium-select" required>
+                                            <option value="">Select branch</option>
+                                            <?php foreach ($outlet_options as $o) {
+                                                $sel = ((int)$o['id'] === $form_outlet_id) ? 'selected' : '';
+                                                $lbl = $o['outlet_name'] . ' (' . $o['outlet_code'] . ')';
+                                            ?>
+                                                <option value="<?php echo (int)$o['id']; ?>" <?php echo $sel; ?>>
                                                     <?php echo htmlspecialchars($lbl); ?>
-                                                </div>
-                                                <?php } ?>
-                                            </div>
-                                            <input type="hidden" name="assigned_branch"
-                                                   value="<?php echo $form_outlet_id > 0 ? $form_outlet_id : ''; ?>">
-                                        </div>
+                                                </option>
+                                            <?php } ?>
+                                        </select>
                                     </div>
 
                                     <!-- Status -->
                                     <div class="form-group">
                                         <label class="form-label">Status <span class="required-star">*</span></label>
                                         <?php $cur_status = $employee['status']; ?>
-                                        <div class="custom-select">
-                                            <div class="custom-select-trigger">
-                                                <span><?php echo $cur_status !== '' ? ucfirst(htmlspecialchars($cur_status)) : 'Select status'; ?></span>
-                                                <i class="bi bi-chevron-down"></i>
-                                            </div>
-                                            <div class="custom-select-menu">
-                                                <div class="custom-select-option <?php echo ($cur_status === 'active') ? 'selected' : ''; ?>" data-value="active">Active</div>
-                                                <div class="custom-select-option <?php echo ($cur_status === 'inactive') ? 'selected' : ''; ?>" data-value="inactive">Inactive</div>
-                                            </div>
-                                            <input type="hidden" name="status" value="<?php echo htmlspecialchars($cur_status); ?>">
-                                        </div>
+                                        <select name="status" class="form-select premium-select" required>
+                                            <option value="">Select status</option>
+                                            <option value="active" <?php echo ($cur_status === 'active') ? 'selected' : ''; ?>>Active</option>
+                                            <option value="inactive" <?php echo ($cur_status === 'inactive') ? 'selected' : ''; ?>>Inactive</option>
+                                        </select>
                                     </div>
 
                                     <!-- Salary -->
@@ -391,38 +370,7 @@ foreach ($outlet_options as $o) {
 
 <script src="../../../js/admin/sidebar.js"></script>
 <script>
-/* =========================================================
-   CUSTOM SELECT
-========================================================= */
-document.addEventListener('click', function(e) {
-    document.querySelectorAll('.custom-select').forEach(function(cs) {
-        if (!cs.contains(e.target)) cs.classList.remove('open');
-    });
-});
 
-document.querySelectorAll('.custom-select-trigger').forEach(function(trigger) {
-    trigger.addEventListener('click', function() {
-        var parent  = this.closest('.custom-select');
-        var wasOpen = parent.classList.contains('open');
-        document.querySelectorAll('.custom-select').forEach(function(cs) { cs.classList.remove('open'); });
-        if (!wasOpen) parent.classList.add('open');
-    });
-});
-
-document.querySelectorAll('.custom-select-option').forEach(function(opt) {
-    opt.addEventListener('click', function() {
-        var cs     = this.closest('.custom-select');
-        var span   = cs.querySelector('.custom-select-trigger span');
-        var hidden = cs.querySelector('input[type="hidden"]');
-
-        cs.querySelectorAll('.custom-select-option').forEach(function(o) { o.classList.remove('selected'); });
-        this.classList.add('selected');
-
-        hidden.value     = this.getAttribute('data-value');
-        span.textContent = this.textContent.trim();
-        cs.classList.remove('open');
-    });
-});
 
 /* =========================================================
    AUTO-HIDE ALERT

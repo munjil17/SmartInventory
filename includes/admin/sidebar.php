@@ -2,22 +2,14 @@
 $activePage = $activePage ?? '';
 $baseUrl = '/SmartInventory/pages/admin';
 
-$salesMenuOpen = in_array($activePage, [
-    'sales-tracking-comparison',
-    'profit-loss'
-]);
 ?>
 
 <div class="sidebar" id="sidebar">
 
     <div class="sidebar-logo">
-        <div class="logo-icon">
-            <i class="bi bi-stars"></i>
-        </div>
-
         <div class="logo-text">
             <h2>Smart Inventory</h2>
-            <p>Admin Panel</p>
+            <p><?php echo htmlspecialchars(ucfirst($_SESSION['user_role'] ?? 'Admin')); ?> Panel</p>
         </div>
     </div>
 
@@ -86,13 +78,14 @@ $salesMenuOpen = in_array($activePage, [
             </div>
         </a>
 
-        <a href="<?php echo $baseUrl; ?>/customer/customer-management.php" class="menu-item <?php echo $activePage === 'customers' ? 'active' : ''; ?>">
-            <div class="menu-left">
-                <i class="bi bi-person-circle"></i>
-                <span>Customer Management</span>
-            </div>
-        </a>
 
+        <?php
+        $salesMenuOpen = in_array($activePage, [
+            'sales-tracking-comparison',
+            'profit-loss',
+            'branch-expenses'
+        ]);
+        ?>
         <div class="menu-dropdown <?php echo $salesMenuOpen ? 'open' : ''; ?>">
             <button type="button" class="menu-item dropdown-btn <?php echo $salesMenuOpen ? 'active' : ''; ?>">
                 <div class="menu-left">
@@ -112,6 +105,11 @@ $salesMenuOpen = in_array($activePage, [
                 <a href="<?php echo $baseUrl; ?>/salesManagement/profit-loss.php"
                    class="submenu-link <?php echo $activePage === 'profit-loss' ? 'active' : ''; ?>">
                     Profit &amp; Loss
+                </a>
+                
+                <a href="<?php echo $baseUrl; ?>/salesManagement/branch-expenses.php"
+                   class="submenu-link <?php echo $activePage === 'branch-expenses' ? 'active' : ''; ?>">
+                    Branch Expenses
                 </a>
             </div>
         </div>
@@ -154,14 +152,10 @@ $salesMenuOpen = in_array($activePage, [
 
             <div>
     <h4><?php echo htmlspecialchars($_SESSION['user_name'] ?? 'User'); ?></h4>
-    <p><?php echo htmlspecialchars($_SESSION['user_role_label'] ?? 'User'); ?></p>
+    <p><?php echo htmlspecialchars(ucfirst($_SESSION['user_role'] ?? 'User')); ?></p>
 </div>
         </div>
 
-        <a href="#" class="bottom-link">
-            <i class="bi bi-gear"></i>
-            <span>Settings</span>
-        </a>
 
         <a href="/SmartInventory/auth/logout.php" class="bottom-link">
             <i class="bi bi-box-arrow-right"></i>

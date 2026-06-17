@@ -12,6 +12,157 @@ $success_message = "";
 $error_message = "";
 
 /* =========================
+   AJAX HANDLER: GET OUTLET DETAILS
+========================= */
+if (isset($_GET['action']) && $_GET['action'] === 'get_outlet_details') {
+    header('Content-Type: application/json; charset=utf-8');
+    @ini_set('display_errors', 0);
+    error_reporting(0);
+    
+    $id = isset($_GET['outlet_id']) ? (int)$_GET['outlet_id'] : 0;
+    if ($id <= 0) {
+        echo json_encode(["success" => false, "message" => "Invalid outlet ID."]);
+        exit;
+    }
+    
+    // 1. Core Data
+    $outlet_sql = "
+        SELECT o.id, o.outlet_name, o.outlet_code, o.location_address, o.city, o.phone_number, o.email, o.manager_name, o.status, o.opening_date, o.created_at, COALESCE(NULLIF(TRIM(o.manager_name), ''), e.full_name, 'Not Assigned') AS display_manager
+        FROM outlets o
+        LEFT JOIN employees e ON o.emp_code = e.emp_code
+        WHERE o.id = ? LIMIT 1
+    ";
+    $stmt = mysqli_prepare($conn, $outlet_sql);
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    $outlet = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    
+    if (!$outlet) {
+        echo json_encode(["success" => false, "message" => "Outlet not found."]);
+        exit;
+    }
+    
+    // 2. Products Count & Low Stock (using outlet_products)
+    $total_products = 0;
+    $low_stock = 0;
+    $prod_stmt = mysqli_prepare($conn, "
+        SELECT COUNT(op.product_id) AS total_products, SUM(CASE WHEN op.available_stock > 0 AND op.available_stock <= op.reorder_threshold THEN 1 ELSE 0 END) AS low_count
+        FROM outlet_products op
+        WHERE op.outlet_id = ?
+    ");
+    if ($prod_stmt) {
+        mysqli_stmt_bind_param($prod_stmt, "i", $id);
+        mysqli_stmt_execute($prod_stmt);
+        $prod_row = mysqli_fetch_assoc(mysqli_stmt_get_result($prod_stmt));
+        mysqli_stmt_close($prod_stmt);
+        $total_products = (int)($prod_row['total_products'] ?? 0);
+        $low_stock = (int)($prod_row['low_count'] ?? 0);
+    }
+    
+    // 3. Revenue / Sales (using sales_invoices)
+    $total_revenue = 0.0;
+    $weekly_sales = 0.0;
+    $total_trans = 0;
+    $avg_order = 0.0;
+    $this_week_invoices = 0;
+    
+    $sales_stmt = mysqli_prepare($conn, "
+        SELECT 
+            COALESCE(SUM(total_amount), 0) AS total_rev,
+            COUNT(invoice_id) AS total_trans,
+            COALESCE(SUM(CASE WHEN invoice_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) THEN total_amount ELSE 0 END), 0) AS weekly_rev,
+            SUM(CASE WHEN YEARWEEK(invoice_date, 1) = YEARWEEK(CURDATE(), 1) THEN 1 ELSE 0 END) AS week_invoices
+        FROM sales_invoices 
+        WHERE outlet_id = ? AND invoice_status <> 'Cancelled'
+    ");
+    if ($sales_stmt) {
+        mysqli_stmt_bind_param($sales_stmt, "i", $id);
+        mysqli_stmt_execute($sales_stmt);
+        $sales_row = mysqli_fetch_assoc(mysqli_stmt_get_result($sales_stmt));
+        mysqli_stmt_close($sales_stmt);
+        $total_revenue = (float)($sales_row['total_rev'] ?? 0);
+        $total_trans = (int)($sales_row['total_trans'] ?? 0);
+        $weekly_sales = (float)($sales_row['weekly_rev'] ?? 0);
+        $this_week_invoices = (int)($sales_row['week_invoices'] ?? 0);
+        $avg_order = $total_trans > 0 ? round($total_revenue / $total_trans, 2) : 0;
+    }
+    
+    // 4. Discounted Items (using discounts mapping)
+    $discounted_count = 0;
+    $disc_stmt = mysqli_prepare($conn, "
+        SELECT COUNT(DISTINCT dp.product_id) AS cnt
+        FROM discounts d
+        JOIN discount_products dp ON dp.discount_id = d.discount_id
+        JOIN outlet_products op ON op.product_id = dp.product_id
+        WHERE d.status = 'Active' 
+        AND CURDATE() BETWEEN d.start_date AND d.end_date
+        AND op.outlet_id = ?
+    ");
+    if ($disc_stmt) {
+        mysqli_stmt_bind_param($disc_stmt, "i", $id);
+        mysqli_stmt_execute($disc_stmt);
+        $disc_row = mysqli_fetch_assoc(mysqli_stmt_get_result($disc_stmt));
+        mysqli_stmt_close($disc_stmt);
+        $discounted_count = (int)($disc_row['cnt'] ?? 0);
+    }
+    
+    // 5. Inventory Tab (using outlet_products)
+    $inventory = [];
+    $inv_sql = "
+        SELECT p.id, p.product_name, p.sku_code, pc.category_name, ps.subcategory_name, p.brand,
+               op.available_stock AS quantity, op.reorder_threshold, op.buying_price_per_unit AS selling_price,
+               op.total_stock_price, op.status
+        FROM outlet_products op
+        JOIN products p ON p.id = op.product_id
+        LEFT JOIN product_categories pc ON pc.id = p.category_id
+        LEFT JOIN product_subcategories ps ON ps.id = p.subcategory_id
+        WHERE op.outlet_id = ?
+        ORDER BY p.product_name ASC
+    ";
+    $inv_stmt = mysqli_prepare($conn, $inv_sql);
+    if ($inv_stmt) {
+        mysqli_stmt_bind_param($inv_stmt, "i", $id);
+        mysqli_stmt_execute($inv_stmt);
+        $inv_result = mysqli_stmt_get_result($inv_stmt);
+        while ($row = mysqli_fetch_assoc($inv_result)) {
+            $inventory[] = [
+                "id"                => (int)$row['id'],
+                "product_name"      => $row['product_name'],
+                "sku_code"          => $row['sku_code'],
+                "category_name"     => $row['category_name'] ?? 'Uncategorized',
+                "selling_price"     => (float)$row['selling_price'],
+                "quantity"          => (int)$row['quantity'],
+                "reorder_threshold" => (int)$row['reorder_threshold'],
+                "low_stock"         => ((int)$row['quantity'] <= (int)$row['reorder_threshold'] && (int)$row['quantity'] > 0),
+                "out_of_stock"      => ((int)$row['quantity'] <= 0)
+            ];
+        }
+        mysqli_stmt_close($inv_stmt);
+    }
+    
+    echo json_encode([
+        "success" => true,
+        "outlet" => $outlet,
+        "overview" => [
+            "total_products" => $total_products,
+            "total_revenue" => $total_revenue,
+            "low_stock" => $low_stock,
+            "discounted_items" => $discounted_count
+        ],
+        "inventory" => $inventory,
+        "performance" => [
+            "weekly_sales" => $weekly_sales,
+            "total_revenue" => $total_revenue,
+            "total_transactions" => $total_trans,
+            "avg_order_value" => $avg_order,
+            "this_week_invoices" => $this_week_invoices
+        ]
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+/* =========================
    FLASH MESSAGE
 ========================= */
 if (isset($_GET["success"])) {
@@ -51,16 +202,17 @@ $prod_result = mysqli_query($conn, $prod_sql);
 $prod_data = mysqli_fetch_assoc($prod_result);
 $total_products = (int)($prod_data["total_products"] ?? 0);
 
-$alert_sql = "SELECT p.id, COALESCE(SUM(b.quantity_available), 0) as qty, COALESCE(MAX(p.reorder_threshold), 0) as thresh 
-              FROM products p 
-              LEFT JOIN product_batches b ON p.id = b.product_id 
-              GROUP BY p.id 
-              HAVING qty <= thresh";
+$alert_sql = "SELECT COUNT(*) as alerts FROM products WHERE available_stock > 0 AND available_stock <= reorder_threshold";
 $alert_result = mysqli_query($conn, $alert_sql);
-$stock_alerts = $alert_result ? mysqli_num_rows($alert_result) : 0;
+$stock_alerts = (int)(mysqli_fetch_assoc($alert_result)["alerts"] ?? 0);
 
-$total_revenue = "৳0";
-$discounted_items = "0";
+$rev_sql = "SELECT SUM(total_amount) as rev FROM sales_invoices WHERE invoice_status <> 'Cancelled'";
+$rev_result = mysqli_query($conn, $rev_sql);
+$total_revenue = "৳" . number_format((float)(mysqli_fetch_assoc($rev_result)["rev"] ?? 0), 2);
+
+$disc_sql = "SELECT COUNT(DISTINCT product_id) as disc FROM discount_products dp JOIN discounts d ON d.discount_id = dp.discount_id WHERE d.status = 'Active' AND CURDATE() BETWEEN d.start_date AND d.end_date";
+$disc_result = mysqli_query($conn, $disc_sql);
+$discounted_items = (int)(mysqli_fetch_assoc($disc_result)["disc"] ?? 0);
 
 /* =========================
    FILTER LOGIC
@@ -110,14 +262,21 @@ $outlet_sql = "SELECT
                     o.city,
                     e.full_name AS manager_name,
                     o.status,
-                    COUNT(DISTINCT pb.product_id) AS product_count,
-                    SUM(CASE WHEN pb.quantity_available <= p.reorder_threshold THEN 1 ELSE 0 END) AS low_stock_count
+                    COALESCE(op_data.product_count, 0) AS product_count,
+                    COALESCE(op_data.low_stock_count, 0) AS low_stock_count,
+                    COALESCE(si_data.revenue, 0) AS revenue
                FROM outlets o
                LEFT JOIN employees e ON o.emp_code = e.emp_code
-               LEFT JOIN product_batches pb ON pb.outlet_id = o.id
-               LEFT JOIN products p ON p.id = pb.product_id
+               LEFT JOIN (
+                   SELECT outlet_id, COUNT(product_id) AS product_count, 
+                          SUM(CASE WHEN available_stock > 0 AND available_stock <= reorder_threshold THEN 1 ELSE 0 END) AS low_stock_count
+                   FROM outlet_products GROUP BY outlet_id
+               ) op_data ON op_data.outlet_id = o.id
+               LEFT JOIN (
+                   SELECT outlet_id, SUM(total_amount) AS revenue 
+                   FROM sales_invoices WHERE invoice_status <> 'Cancelled' GROUP BY outlet_id
+               ) si_data ON si_data.outlet_id = o.id
                WHERE $where_sql
-               GROUP BY o.id
                ORDER BY o.id DESC";
 
 $outlet_stmt = mysqli_prepare($conn, $outlet_sql);
@@ -147,7 +306,7 @@ $city_result = mysqli_query($conn, $city_sql);
     <link rel="stylesheet" href="../../../css/admin/sidebar.css">
     <link rel="stylesheet" href="../../../css/admin/topbar.css">
     <link rel="stylesheet" href="../../../css/admin/dashboard.css">
-    <link rel="stylesheet" href="../../../css/admin/outlet-management.css?v=7">
+    <link rel="stylesheet" href="../../../css/admin/outlet-management.css?v=9">
 </head>
 
 <body>
@@ -272,35 +431,23 @@ $city_result = mysqli_query($conn, $city_sql);
                         <input type="text" name="search" id="outletSearch" value="<?php echo htmlspecialchars($searchFilter); ?>" placeholder="Search by outlet name, location, city, or manager...">
                     </div>
 
-                    <div class="custom-select toolbar-custom-select" style="width: 150px; flex-shrink: 0;">
-                        <div class="custom-select-trigger" style="height: 46px; background: #10162f; border: 1px solid var(--input-border); color: var(--text-secondary); font-size: 13px; border-radius: 12px; padding: 0 12px;">
-                            <span><?php echo $statusFilter === '' ? 'All Status' : htmlspecialchars($statusFilter); ?></span>
-                            <i class="bi bi-chevron-down"></i>
-                        </div>
-                        <div class="custom-select-menu">
-                            <div class="custom-select-option <?php echo $statusFilter === '' ? 'selected' : ''; ?>" data-value="">All Status</div>
-                            <div class="custom-select-option <?php echo $statusFilter === 'Active' ? 'selected' : ''; ?>" data-value="Active">Active</div>
-                            <div class="custom-select-option <?php echo $statusFilter === 'Inactive' ? 'selected' : ''; ?>" data-value="Inactive">Inactive</div>
-                            <div class="custom-select-option <?php echo $statusFilter === 'Closed' ? 'selected' : ''; ?>" data-value="Closed">Closed</div>
-                        </div>
-                        <input type="hidden" name="status" id="statusFilter" value="<?php echo htmlspecialchars($statusFilter); ?>">
-                    </div>
+                    <select name="status" id="statusFilter" class="form-select toolbar-select" style="width: 150px; flex-shrink: 0;" onchange="this.form.submit()">
+                        <option value="" <?php echo $statusFilter === '' ? 'selected' : ''; ?>>All Status</option>
+                        <option value="Active" <?php echo $statusFilter === 'Active' ? 'selected' : ''; ?>>Active</option>
+                        <option value="Inactive" <?php echo $statusFilter === 'Inactive' ? 'selected' : ''; ?>>Inactive</option>
+                        <option value="Closed" <?php echo $statusFilter === 'Closed' ? 'selected' : ''; ?>>Closed</option>
+                    </select>
 
-                    <div class="custom-select toolbar-custom-select" style="width: 150px; flex-shrink: 0;">
-                        <div class="custom-select-trigger" style="height: 46px; background: #10162f; border: 1px solid var(--input-border); color: var(--text-secondary); font-size: 13px; border-radius: 12px; padding: 0 12px;">
-                            <span><?php echo $cityFilter === 'all' ? 'All Cities' : htmlspecialchars($cityFilter); ?></span>
-                            <i class="bi bi-chevron-down"></i>
-                        </div>
-                        <div class="custom-select-menu">
-                            <div class="custom-select-option <?php echo $cityFilter === 'all' ? 'selected' : ''; ?>" data-value="all">All Cities</div>
-                            <?php if ($city_result && mysqli_num_rows($city_result) > 0) { ?>
-                                <?php while ($city_row = mysqli_fetch_assoc($city_result)) { ?>
-                                    <div class="custom-select-option <?php echo $cityFilter === $city_row['city'] ? 'selected' : ''; ?>" data-value="<?php echo htmlspecialchars($city_row['city']); ?>"><?php echo htmlspecialchars($city_row['city']); ?></div>
-                                <?php } ?>
+                    <select name="city" id="cityFilter" class="form-select toolbar-select" style="width: 150px; flex-shrink: 0;" onchange="this.form.submit()">
+                        <option value="all" <?php echo $cityFilter === 'all' ? 'selected' : ''; ?>>All Cities</option>
+                        <?php if ($city_result && mysqli_num_rows($city_result) > 0) { ?>
+                            <?php while ($city_row = mysqli_fetch_assoc($city_result)) { ?>
+                                <option value="<?php echo htmlspecialchars($city_row['city']); ?>" <?php echo $cityFilter === $city_row['city'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($city_row['city']); ?>
+                                </option>
                             <?php } ?>
-                        </div>
-                        <input type="hidden" name="city" id="cityFilter" value="<?php echo htmlspecialchars($cityFilter); ?>">
-                    </div>
+                        <?php } ?>
+                    </select>
 
                     <a href="add-outlet.php" class="add-outlet-btn text-decoration-none">
                         <i class="bi bi-plus-lg"></i>
@@ -372,7 +519,7 @@ $city_result = mysqli_query($conn, $city_sql);
                                         <td>
                                             <span class="revenue-text">
                                                 <i class="bi bi-arrow-up-right"></i>
-                                                ৳0
+                                                ৳<?php echo number_format((float)$row["revenue"], 2); ?>
                                             </span>
                                         </td>
 
@@ -595,253 +742,6 @@ $city_result = mysqli_query($conn, $city_sql);
 </div>
 
 <script src="../../../js/admin/sidebar.js"></script>
-<script src="../../../js/admin/outlet-management.js"></script>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    // Custom Select Logic
-    document.addEventListener('click', function(e) {
-        const customSelects = document.querySelectorAll('.custom-select');
-        customSelects.forEach(select => {
-            if (!select.contains(e.target)) {
-                select.classList.remove('open');
-            }
-        });
-    });
-
-    document.querySelectorAll('.custom-select-trigger').forEach(trigger => {
-        trigger.addEventListener('click', function() {
-            this.parentElement.classList.toggle('open');
-        });
-    });
-
-    document.querySelectorAll('.custom-select-option').forEach(option => {
-        option.addEventListener('click', function() {
-            const select = this.closest('.custom-select');
-            const triggerSpan = select.querySelector('.custom-select-trigger span');
-            const hiddenInput = select.querySelector('input[type="hidden"]');
-            
-            select.querySelectorAll('.custom-select-option').forEach(opt => opt.classList.remove('selected'));
-            this.classList.add('selected');
-            
-            const val = this.getAttribute('data-value');
-            triggerSpan.textContent = this.textContent;
-            hiddenInput.value = val;
-            
-            select.classList.remove('open');
-
-            // Dispatch change event manually so filtering logic runs
-            if (hiddenInput) {
-                document.getElementById('filterForm').submit();
-            }
-        });
-    });
-
-    const outletSearch = document.getElementById("outletSearch");
-    if (outletSearch) {
-        outletSearch.addEventListener("keypress", function(e) {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                document.getElementById('filterForm').submit();
-            }
-        });
-    }
-});
-
-setTimeout(() => {
-    const alertBoxes = document.querySelectorAll('.alert');
-    alertBoxes.forEach(alertBox => {
-        alertBox.style.transition = 'opacity 0.3s ease';
-        alertBox.style.opacity = '0';
-        setTimeout(() => alertBox.remove(), 300);
-    });
-}, 5000);
-</script>
-
-<script>
-/* ========================================
-   OUTLET DETAILS DRAWER JS
-======================================== */
-
-let currentDrawerData = null;
-
-function openOutletDrawer(outletId) {
-    const drawer  = document.getElementById('outletDrawer');
-    const overlay = document.getElementById('outletDrawerOverlay');
-    const spinner = document.getElementById('odSpinner');
-
-    // Reset UI
-    drawer.classList.add('open');
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-    document.getElementById('drawerOutletName').textContent = 'Loading...';
-    document.getElementById('drawerOutletCode').textContent = '';
-    spinner.style.display = 'flex';
-    document.querySelectorAll('.od-tab-content').forEach(t => t.style.display = 'none');
-
-    // Reset tabs
-    document.querySelectorAll('.od-tab').forEach(t => t.classList.remove('active'));
-    document.querySelector('.od-tab[data-tab="overview"]').classList.add('active');
-
-    // Fetch data – read text first so PHP errors don't silently break JSON.parse
-    fetch('get_outlet_details.php?id=' + outletId)
-        .then(function(response) {
-            return response.text();
-        })
-        .then(function(raw) {
-            spinner.style.display = 'none';
-
-            let data;
-            try {
-                data = JSON.parse(raw);
-            } catch (e) {
-                // Show raw PHP error in console, friendly message in drawer
-                console.error('Outlet details – non-JSON response:\n', raw);
-                document.getElementById('drawerOutletName').textContent = 'Error loading outlet data.';
-                return;
-            }
-
-            if (!data.success) {
-                document.getElementById('drawerOutletName').textContent = data.message || 'Outlet not found.';
-                return;
-            }
-
-            currentDrawerData = data;
-            populateDrawer(data);
-            document.getElementById('tabOverview').style.display = 'block';
-        })
-        .catch(function(err) {
-            spinner.style.display = 'none';
-            console.error('Outlet details fetch error:', err);
-            document.getElementById('drawerOutletName').textContent = 'Network error – please retry.';
-        });
-}
-
-function closeOutletDrawer() {
-    document.getElementById('outletDrawer').classList.remove('open');
-    document.getElementById('outletDrawerOverlay').classList.remove('open');
-    document.body.style.overflow = '';
-    currentDrawerData = null;
-}
-
-function switchTab(tabName, btn) {
-    document.querySelectorAll('.od-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.od-tab-content').forEach(t => t.style.display = 'none');
-
-    if (tabName === 'overview') {
-        document.getElementById('tabOverview').style.display = 'block';
-    } else if (tabName === 'inventory') {
-        document.getElementById('tabInventory').style.display = 'block';
-        if (currentDrawerData) renderInventory(currentDrawerData.inventory);
-    } else if (tabName === 'performance') {
-        document.getElementById('tabPerformance').style.display = 'block';
-        if (currentDrawerData) renderPerformance(currentDrawerData.performance);
-    }
-}
-
-function populateDrawer(data) {
-    const o = data.outlet;
-    const ov = data.overview;
-
-    // Header
-    document.getElementById('drawerOutletName').textContent = o.outlet_name;
-    document.getElementById('drawerOutletCode').textContent = '#' + o.outlet_code;
-
-    // Overview info
-    document.getElementById('ov_location').textContent = o.location_address || '—';
-    document.getElementById('ov_city').textContent     = o.city || '—';
-    document.getElementById('ov_phone').textContent    = o.phone_number || '—';
-    document.getElementById('ov_email').textContent    = o.email || '—';
-    document.getElementById('ov_manager').textContent  = o.manager || 'Not Assigned';
-
-    // Status badge
-    const statusMap = {
-        'Active':   { cls: 'active-badge',   label: 'Active'   },
-        'Inactive': { cls: 'inactive-badge', label: 'Inactive' },
-        'Closed':   { cls: 'closed-badge',   label: 'Closed'   }
-    };
-    const st = statusMap[o.status] || { cls: 'inactive-badge', label: o.status };
-    document.getElementById('ov_status_badge').innerHTML =
-        `<span class="status-badge ${st.cls}">${st.label}</span>`;
-
-    // Metrics
-    document.getElementById('ov_total_products').textContent = ov.total_products;
-    document.getElementById('ov_revenue').textContent        = '৳' + formatNum(ov.total_revenue);
-    document.getElementById('ov_low_stock').textContent      = ov.low_stock;
-    document.getElementById('ov_discounted').textContent     = ov.discounted_items;
-}
-
-function renderInventory(inventory) {
-    const list = document.getElementById('inventoryList');
-    const count = document.getElementById('invCount');
-    count.textContent = inventory.length + ' item' + (inventory.length !== 1 ? 's' : '');
-
-    if (!inventory.length) {
-        list.innerHTML = `<div class="od-empty">
-            <i class="bi bi-inbox"></i>
-            <p>No inventory items found for this outlet.</p>
-        </div>`;
-        return;
-    }
-
-    list.innerHTML = inventory.map(item => {
-        const badgeCls  = item.low_stock ? 'od-stock-badge low' : 'od-stock-badge ok';
-        const badgeTxt  = item.low_stock ? 'Low Stock' : 'In Stock';
-        return `<div class="od-inv-item">
-            <div class="od-inv-left">
-                <div class="od-inv-name">${escHtml(item.product_name)}</div>
-                <div class="od-inv-meta">
-                    <span>${escHtml(item.sku_code)}</span>
-                    <span class="od-dot">·</span>
-                    <span>${escHtml(item.category_name)}</span>
-                </div>
-            </div>
-            <div class="od-inv-right">
-                <span class="${badgeCls}">${item.quantity} · ${badgeTxt}</span>
-                <div class="od-inv-price">৳${formatNum(item.selling_price)}</div>
-            </div>
-        </div>`;
-    }).join('');
-}
-
-function renderPerformance(perf) {
-    const weekly   = perf.weekly_sales;
-    const total    = perf.total_revenue;
-    const maxRev   = total > 0 ? total : 1;
-    const pct      = Math.min(Math.round((weekly / maxRev) * 100), 100);
-
-    document.getElementById('perf_weekly').textContent      = '৳' + formatNum(weekly);
-    document.getElementById('perf_total_rev').textContent   = '৳' + formatNum(total);
-    document.getElementById('perf_transactions').textContent = perf.total_transactions;
-    document.getElementById('perf_avg').textContent         = '৳' + formatNum(perf.avg_order_value);
-    document.getElementById('perf_conversion').textContent  = perf.conversion_rate + '%';
-    document.getElementById('perf_weekly_count').textContent = perf.total_transactions;
-
-    // Animate progress bar
-    setTimeout(() => {
-        document.getElementById('perf_weekly_bar').style.width = pct + '%';
-    }, 80);
-}
-
-function formatNum(val) {
-    const n = parseFloat(val) || 0;
-    if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
-    return n.toFixed(n % 1 === 0 ? 0 : 2);
-}
-
-function escHtml(str) {
-    const d = document.createElement('div');
-    d.textContent = str || '';
-    return d.innerHTML;
-}
-
-// Close drawer on Escape key
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeOutletDrawer();
-});
-</script>
-
+<script src="../../../js/admin/outlet-management.js?v=8"></script>
 </body>
 </html>

@@ -6,10 +6,6 @@ $baseUrl = '/SmartInventory/pages/manager';
 <div class="sidebar" id="sidebar">
 
     <div class="sidebar-logo">
-        <div class="logo-icon">
-            <i class="bi bi-stars"></i>
-        </div>
-
         <div class="logo-text">
             <h2>Smart Inventory</h2>
             <p>Manager Panel</p>
@@ -22,6 +18,13 @@ $baseUrl = '/SmartInventory/pages/manager';
             <div class="menu-left">
                 <i class="bi bi-grid"></i>
                 <span>Branch Dashboard</span>
+            </div>
+        </a>
+
+        <a href="<?php echo $baseUrl; ?>/product/product-management.php" class="menu-item <?php echo $activePage === 'products' ? 'active' : ''; ?>">
+            <div class="menu-left">
+                <i class="bi bi-box-seam"></i>
+                <span>Product Management</span>
             </div>
         </a>
 
@@ -53,10 +56,10 @@ $baseUrl = '/SmartInventory/pages/manager';
     </div>
 </a>
 
-       <a href="<?php echo $baseUrl; ?>/branch-reports.php" class="menu-item <?php echo $activePage === 'reports' ? 'active' : ''; ?>">
+       <a href="<?php echo $baseUrl; ?>/reports/reports-analytics.php" class="menu-item <?php echo $activePage === 'reports-analytics' ? 'active' : ''; ?>">
     <div class="menu-left">
         <i class="bi bi-bar-chart-line"></i>
-        <span>Branch Reports</span>
+        <span>Reports &amp; Analytics</span>
     </div>
 </a>
 
@@ -73,11 +76,6 @@ $baseUrl = '/SmartInventory/pages/manager';
     <p><?php echo htmlspecialchars($_SESSION['user_role_label'] ?? 'Branch Manager'); ?></p>
 </div>
         </div>
-
-        <a href="#" class="bottom-link">
-            <i class="bi bi-gear"></i>
-            <span>Settings</span>
-        </a>
 
         <a href="/SmartInventory/auth/logout.php" class="bottom-link">
             <i class="bi bi-box-arrow-right"></i>

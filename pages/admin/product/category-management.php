@@ -240,7 +240,7 @@ if ($sub_res) {
     <link rel="stylesheet" href="../../../css/admin/sidebar.css">
     <link rel="stylesheet" href="../../../css/admin/topbar.css">
     <link rel="stylesheet" href="../../../css/admin/dashboard.css">
-    <link rel="stylesheet" href="../../../css/admin/category-management.css?v=4">
+    <link rel="stylesheet" href="../../../css/admin/category-management.css?v=5">
     <style>
         .nav-tabs {
             border-bottom: 1px solid var(--border-color);

@@ -2,6 +2,7 @@
 $allowed_role = "manager";
 require_once("../../config.php");
 include("../../auth/session_check.php");
+require_once("../../includes/manager/manager_branch_resolver.php");
 
 $activePage  = 'branch-stock';
 $pageTitle   = 'Branch Stock Management';
@@ -11,29 +12,16 @@ $pageChild   = 'Overview';
 /* ---------------------------------------------------------------
  * 1. Get Manager's Assigned Branch
  * --------------------------------------------------------------- */
-$user_id            = (int)$_SESSION['user_id'];
+$user_id = (int)$_SESSION['user_id'];
 $manager_outlet_id  = null;
 $manager_outlet_name = "Assigned Branch";
 $manager_outlet_code = null;
 
-$emp_sql  = "SELECT e.assigned_branch FROM employees e WHERE e.user_id = ?";
-$emp_stmt = mysqli_prepare($conn, $emp_sql);
-mysqli_stmt_bind_param($emp_stmt, "i", $user_id);
-mysqli_stmt_execute($emp_stmt);
-$emp_res  = mysqli_stmt_get_result($emp_stmt);
-if ($emp_row = mysqli_fetch_assoc($emp_res)) {
-    $manager_outlet_code = $emp_row['assigned_branch'];
-    if (!empty($manager_outlet_code)) {
-        $out_sql  = "SELECT id, outlet_name FROM outlets WHERE outlet_code = ?";
-        $out_stmt = mysqli_prepare($conn, $out_sql);
-        mysqli_stmt_bind_param($out_stmt, "s", $manager_outlet_code);
-        mysqli_stmt_execute($out_stmt);
-        $out_res  = mysqli_stmt_get_result($out_stmt);
-        if ($out_row = mysqli_fetch_assoc($out_res)) {
-            $manager_outlet_id   = (int)$out_row['id'];
-            $manager_outlet_name = $out_row['outlet_name'];
-        }
-    }
+$managerOutletRow = resolve_manager_outlet($conn, $user_id);
+if ($managerOutletRow) {
+    $manager_outlet_id = (int)$managerOutletRow['id'];
+    $manager_outlet_name = $managerOutletRow['outlet_name'];
+    $manager_outlet_code = $managerOutletRow['outlet_code'];
 }
 
 /* ---------------------------------------------------------------
@@ -55,10 +43,29 @@ $stock_sql = "SELECT
                 o.id AS outlet_id,
                 o.outlet_name,
                 op.available_stock AS total_quantity,
-                op.status AS op_status
+                op.status AS op_status,
+                COALESCE(s.supplier_name, 'N/A') AS supplier_name
               FROM outlet_products op
               JOIN products p ON p.id = op.product_id
               JOIN outlets o  ON o.id = op.outlet_id
+              LEFT JOIN product_batches latest_batch
+                ON latest_batch.batch_id = (
+                    SELECT pb.batch_id
+                    FROM product_batches pb
+                    WHERE pb.product_id = op.product_id
+                      AND pb.outlet_id = op.outlet_id
+                    ORDER BY
+                        CASE
+                            WHEN pb.quantity_available > 0 AND pb.status = 'Available' THEN 0
+                            WHEN pb.quantity_available > 0 THEN 1
+                            WHEN pb.status = 'Available' THEN 2
+                            ELSE 3
+                        END,
+                        pb.received_date DESC,
+                        pb.batch_id DESC
+                    LIMIT 1
+                )
+              LEFT JOIN suppliers s ON s.id = latest_batch.supplier_id
               WHERE p.status = 'Active'
               ORDER BY o.outlet_name ASC, p.product_name ASC";
 
@@ -79,7 +86,7 @@ while ($row = mysqli_fetch_assoc($stock_res)) {
         'product'      => $row['product_name'],
         'sku'          => $row['sku_code'],
         'branch'       => $row['outlet_name'],
-        'supplier'     => 'N/A',
+        'supplier'     => $row['supplier_name'] ?? 'N/A',
         'quantity'     => $qty,
         'unit'         => $row['unit'],
         'threshold'    => $row['reorder_threshold'],
@@ -99,10 +106,29 @@ if ($manager_outlet_id) {
                         op.product_id, p.product_name, p.sku_code, p.unit,
                         c.category_name, sc.subcategory_name,
                         o.outlet_name, op.available_stock AS total_quantity,
-                        op.reorder_threshold, op.status AS op_status
+                        op.reorder_threshold, op.status AS op_status,
+                        COALESCE(s.supplier_name, 'N/A') AS supplier_name
                     FROM outlet_products op
                     JOIN products p ON p.id = op.product_id
                     JOIN outlets o  ON o.id = op.outlet_id
+                    LEFT JOIN product_batches latest_batch
+                        ON latest_batch.batch_id = (
+                            SELECT pb.batch_id
+                            FROM product_batches pb
+                            WHERE pb.product_id = op.product_id
+                              AND pb.outlet_id = op.outlet_id
+                            ORDER BY
+                                CASE
+                                    WHEN pb.quantity_available > 0 AND pb.status = 'Available' THEN 0
+                                    WHEN pb.quantity_available > 0 THEN 1
+                                    WHEN pb.status = 'Available' THEN 2
+                                    ELSE 3
+                                END,
+                                pb.received_date DESC,
+                                pb.batch_id DESC
+                            LIMIT 1
+                        )
+                    LEFT JOIN suppliers s ON s.id = latest_batch.supplier_id
                     LEFT JOIN product_categories pc    ON pc.id = p.category_id
                     LEFT JOIN product_categories c     ON c.id = p.category_id
                     LEFT JOIN product_subcategories sc ON sc.id = p.subcategory_id
@@ -127,7 +153,7 @@ if ($manager_outlet_id) {
             'category'     => $row['category_name'] ?: 'Uncategorized',
             'subcategory'  => $row['subcategory_name'] ?: '',
             'branch'       => $row['outlet_name'],
-            'supplier'     => 'N/A',
+            'supplier'     => $row['supplier_name'] ?? 'N/A',
             'quantity'     => $qty,
             'threshold'    => $row['reorder_threshold'],
             'status'       => $status,

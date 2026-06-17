@@ -1,171 +1,120 @@
-const branchFinancialData = [
-    { name: "Dhaka", revenue: 850000, salary: 180000, otherCost: 120000 },
-    { name: "Chattogram", revenue: 720000, salary: 145000, otherCost: 100000 },
-    { name: "Rajshahi", revenue: 420000, salary: 140000, otherCost: 110000 },
-    { name: "Mymensingh", revenue: 390000, salary: 115000, otherCost: 88000 },
-    { name: "Sylhet", revenue: 380000, salary: 110000, otherCost: 95000 },
-    { name: "Barishal", revenue: 310000, salary: 105000, otherCost: 90000 },
-    { name: "Khulna", revenue: 280000, salary: 170000, otherCost: 140000 },
-    { name: "Rangpur", revenue: 250000, salary: 140000, otherCost: 130000 }
-];
+document.addEventListener("DOMContentLoaded", function () {
+    const branchSelector = document.getElementById("branchSelector");
 
-function formatMoney(value) {
-    return `৳${new Intl.NumberFormat("en-IN").format(Math.abs(value))}`;
-}
-
-function calculateProfit(branch) {
-    return branch.revenue - (branch.salary + branch.otherCost);
-}
-
-function getRevenueSorted() {
-    return [...branchFinancialData].sort((a, b) => b.revenue - a.revenue);
-}
-
-function getProfitSorted() {
-    return [...branchFinancialData]
-        .map(branch => ({ ...branch, profit: calculateProfit(branch) }))
-        .filter(branch => branch.profit > 0)
-        .sort((a, b) => b.profit - a.profit);
-}
-
-function getLossSorted() {
-    return [...branchFinancialData]
-        .map(branch => ({ ...branch, profit: calculateProfit(branch) }))
-        .filter(branch => branch.profit < 0)
-        .sort((a, b) => a.profit - b.profit);
-}
-
-function rankClassByType(type, index) {
-    if (type === "revenue") return index === 0 ? "rank-gold" : "rank-blue";
-    if (type === "profit") return "rank-green";
-    return "rank-red";
-}
-
-function renderList(containerId, items, type, valueKey, labelText) {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-
-    container.innerHTML = items.map((item, index) => {
-        const value = item[valueKey];
-        const strongClass =
-            type === "revenue" ? "revenue-text" :
-            type === "profit" ? "profit-text" : "loss-text";
-
-        return `
-            <div class="rank-item">
-                <div class="rank-left">
-                    <span class="rank-number ${rankClassByType(type, index)}">${index + 1}</span>
-                    <div class="branch-meta">
-                        <i class="bi bi-building"></i>
-                        <h3>${item.name}</h3>
-                    </div>
-                </div>
-
-                <div class="rank-right">
-                    <span>${labelText}</span>
-                    <strong class="${strongClass}">${formatMoney(value)}</strong>
-                </div>
-            </div>
-        `;
-    }).join("");
-}
-
-function initSalesComparisonPage() {
-    const revenueData = getRevenueSorted().slice(0, 5);
-    const profitData = getProfitSorted().slice(0, 6);
-    const lossData = getLossSorted().map(branch => ({
-        ...branch,
-        lossAmount: Math.abs(branch.profit)
-    }));
-
-    renderList("topRevenueList", revenueData, "revenue", "revenue", "NET REVENUE");
-    renderList("bestProfitList", profitData, "profit", "profit", "PROFIT");
-    renderList("lossList", lossData, "loss", "lossAmount", "LOSS");
-}
-
-function updateOverallProfitCard() {
-    const totalProfit = branchFinancialData.reduce((sum, branch) => sum + calculateProfit(branch), 0);
-
-    const overallProfitAmount = document.getElementById("overallProfitAmount");
-    const overallProfitBadge = document.getElementById("overallProfitBadge");
-    const overallProfitIcon = document.getElementById("overallProfitIcon");
-
-    if (!overallProfitAmount || !overallProfitBadge || !overallProfitIcon) return;
-
-    overallProfitAmount.textContent = formatMoney(totalProfit);
-
-    if (totalProfit >= 0) {
-        overallProfitBadge.className = "overview-badge positive";
-        overallProfitBadge.innerHTML = `<i class="bi bi-graph-up-arrow"></i> Profit`;
-        overallProfitIcon.className = "overview-icon positive";
-        overallProfitIcon.innerHTML = `<i class="bi bi-graph-up-arrow"></i>`;
-    } else {
-        overallProfitBadge.className = "overview-badge negative";
-        overallProfitBadge.innerHTML = `<i class="bi bi-graph-down-arrow"></i> Loss`;
-        overallProfitIcon.className = "overview-icon negative";
-        overallProfitIcon.innerHTML = `<i class="bi bi-graph-down-arrow"></i>`;
+    if (!branchSelector || !Array.isArray(window.branchFinancialData)) {
+        return;
     }
-}
 
-function updateProfitLossSummary(branchName) {
-    const selectedBranch = branchFinancialData.find(branch => branch.name === branchName);
-    if (!selectedBranch) return;
+    const branchFinancialData = window.branchFinancialData;
 
-    const profit = calculateProfit(selectedBranch);
-    const isProfit = profit >= 0;
+    function formatBDT(amount) {
+        const value = Math.abs(Number(amount || 0));
+        return "৳" + new Intl.NumberFormat("en-IN", {
+            maximumFractionDigits: 0
+        }).format(value);
+    }
 
-    document.getElementById("branchSummaryTitle").textContent = `${selectedBranch.name} - Financial Summary`;
-    document.getElementById("netRevenueValue").textContent = formatMoney(selectedBranch.revenue);
-    document.getElementById("salaryValue").textContent = formatMoney(selectedBranch.salary);
-    document.getElementById("otherCostValue").textContent = formatMoney(selectedBranch.otherCost);
+    function findBranch(branchId) {
+        return branchFinancialData.find(function (branch) {
+            return String(branch.id) === String(branchId);
+        });
+    }
 
-    const profitValue = document.getElementById("profitValue");
-    const profitLabel = document.getElementById("profitLabel");
-    const profitCardBox = document.getElementById("profitCardBox");
-    const profitCardIcon = document.getElementById("profitCardIcon");
-    const calculationText = document.getElementById("calculationText");
+    function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = value;
+        }
+    }
 
-    profitValue.textContent = formatMoney(profit);
-    profitValue.className = isProfit ? "positive-text" : "negative-text";
-    profitLabel.textContent = isProfit ? "PROFIT" : "LOSS";
+    function updateOverallProfitCard() {
+        const totalProfit = branchFinancialData.reduce(function (sum, branch) {
+            return sum + Number(branch.profit || 0);
+        }, 0);
 
-    profitCardBox.classList.toggle("negative", !isProfit);
+        const isProfit = totalProfit >= 0;
+        const overallProfitLabel = document.getElementById("overallProfitLabel");
+        const overallProfitValue = document.getElementById("overallProfitValue");
+        const overallProfitBadge = document.getElementById("overallProfitBadge");
+        const overallProfitIcon = document.getElementById("overallProfitIcon");
 
-    profitCardIcon.className = `summary-small-icon ${isProfit ? "green-icon" : "red-icon"}`;
-    profitCardIcon.innerHTML = isProfit
-        ? `<i class="bi bi-graph-up-arrow"></i>`
-        : `<i class="bi bi-graph-down-arrow"></i>`;
+        if (overallProfitLabel) {
+            overallProfitLabel.textContent = isProfit ? "TOTAL OVERALL PROFIT" : "TOTAL OVERALL LOSS";
+        }
 
-    calculationText.innerHTML = `
-        ${formatMoney(selectedBranch.revenue)} - (${formatMoney(selectedBranch.salary)} + ${formatMoney(selectedBranch.otherCost)})
-        = <span class="${isProfit ? "calculation-highlight-profit" : "calculation-highlight-loss"}">
-            ${formatMoney(profit)} (${isProfit ? "Profit" : "Loss"})
-          </span>
-    `;
-}
+        if (overallProfitValue) {
+            overallProfitValue.textContent = formatBDT(totalProfit);
+        }
 
-function initProfitLossPage() {
-    const branchSelect = document.getElementById("branchSelect");
-    if (!branchSelect) return;
+        if (overallProfitBadge) {
+            overallProfitBadge.className = "overall-profit-badge " + (isProfit ? "positive" : "negative");
+            overallProfitBadge.innerHTML = `
+                <i class="bi ${isProfit ? "bi-graph-up-arrow" : "bi-graph-down-arrow"}"></i>
+                ${isProfit ? "Profit" : "Loss"}
+            `;
+        }
 
-    branchSelect.innerHTML = branchFinancialData.map(branch =>
-        `<option value="${branch.name}">${branch.name}</option>`
-    ).join("");
+        if (overallProfitIcon) {
+            overallProfitIcon.className = "overall-profit-icon " + (isProfit ? "positive" : "negative");
+            overallProfitIcon.innerHTML = `<i class="bi ${isProfit ? "bi-graph-up-arrow" : "bi-graph-down-arrow"}"></i>`;
+        }
+    }
+
+    function updateFinancialSummary(branchId) {
+        const branch = findBranch(branchId);
+
+        if (!branch) {
+            return;
+        }
+
+        const revenue = Number(branch.revenue || 0);
+        const employeeSalary = Number(branch.employeeSalary || 0);
+        const otherCost = Number(branch.otherCost || 0);
+        const profit = Number(branch.profit || (revenue - (employeeSalary + otherCost)));
+        const isProfit = profit >= 0;
+
+        setText("summaryBranchName", branch.name || "Selected Branch");
+        setText("netRevenueValue", formatBDT(revenue));
+        setText("employeeSalaryValue", formatBDT(employeeSalary));
+        setText("otherCostValue", formatBDT(otherCost));
+        setText("profitLabel", isProfit ? "PROFIT" : "LOSS");
+
+        const profitValue = document.getElementById("profitValue");
+        if (profitValue) {
+            profitValue.textContent = formatBDT(profit);
+            profitValue.className = isProfit ? "positive-text" : "negative-text";
+        }
+
+        const profitCardBox = document.getElementById("profitCardBox");
+        if (profitCardBox) {
+            profitCardBox.className = "financial-card profit-highlight-card " + (isProfit ? "" : "negative");
+        }
+
+        const profitCardIcon = document.getElementById("profitCardIcon");
+        if (profitCardIcon) {
+            profitCardIcon.className = "financial-icon " + (isProfit ? "profit-icon-card" : "loss-icon-card");
+            profitCardIcon.innerHTML = `<i class="bi ${isProfit ? "bi-graph-up-arrow" : "bi-graph-down-arrow"}"></i>`;
+        }
+
+        const calculationText = document.getElementById("calculationText");
+        if (calculationText) {
+            calculationText.innerHTML = `
+                ${formatBDT(revenue)} - (${formatBDT(employeeSalary)} + ${formatBDT(otherCost)})
+                =
+                <span class="${isProfit ? "calculation-highlight-profit" : "calculation-highlight-loss"}">
+                    ${formatBDT(profit)} (${isProfit ? "Profit" : "Loss"})
+                </span>
+            `;
+        }
+    }
 
     updateOverallProfitCard();
-    updateProfitLossSummary(branchFinancialData[0].name);
 
-    branchSelect.addEventListener("change", function () {
-        updateProfitLossSummary(this.value);
+    if (branchFinancialData.length > 0) {
+        updateFinancialSummary(branchSelector.value || branchFinancialData[0].id);
+    }
+
+    branchSelector.addEventListener("change", function () {
+        updateFinancialSummary(this.value);
     });
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-    if (document.getElementById("topRevenueList")) {
-        initSalesComparisonPage();
-    }
-
-    if (document.getElementById("branchSelect")) {
-        initProfitLossPage();
-    }
 });

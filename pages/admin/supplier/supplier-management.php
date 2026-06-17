@@ -79,7 +79,7 @@ $supplier_result = mysqli_query($conn, $supplier_sql);
     <link rel="stylesheet" href="../../../css/admin/sidebar.css">
     <link rel="stylesheet" href="../../../css/admin/topbar.css">
     <link rel="stylesheet" href="../../../css/admin/dashboard.css">
-    <link rel="stylesheet" href="../../../css/admin/supplier-management.css?v=5">
+    <link rel="stylesheet" href="../../../css/admin/supplier-management.css?v=6">
 </head>
 <body>
 
@@ -186,34 +186,20 @@ $supplier_result = mysqli_query($conn, $supplier_sql);
                         <input type="text" id="supplierSearch" placeholder="Search by supplier name, email, or phone...">
                     </div>
 
-                    <div class="custom-select" style="width: 170px;">
-                        <div class="custom-select-trigger">
-                            <span>All Cities</span>
-                            <i class="bi bi-chevron-down"></i>
-                        </div>
-                        <div class="custom-select-menu">
-                            <div class="custom-select-option selected" data-value="all">All Cities</div>
-                            <?php foreach ($city_options as $city) { ?>
-                                <div class="custom-select-option" data-value="<?php echo strtolower(htmlspecialchars($city)); ?>">
-                                    <?php echo htmlspecialchars($city); ?>
-                                </div>
-                            <?php } ?>
-                        </div>
-                        <input type="hidden" id="cityFilter" value="all">
-                    </div>
+                    <select id="cityFilter" class="form-select toolbar-select" style="width: 170px;">
+                        <option value="all">All Cities</option>
+                        <?php foreach ($city_options as $city) { ?>
+                            <option value="<?php echo strtolower(htmlspecialchars($city)); ?>">
+                                <?php echo htmlspecialchars($city); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
 
-                    <div class="custom-select" style="width: 150px;">
-                        <div class="custom-select-trigger">
-                            <span>All Status</span>
-                            <i class="bi bi-chevron-down"></i>
-                        </div>
-                        <div class="custom-select-menu">
-                            <div class="custom-select-option selected" data-value="all">All Status</div>
-                            <div class="custom-select-option" data-value="active">Active</div>
-                            <div class="custom-select-option" data-value="inactive">Inactive</div>
-                        </div>
-                        <input type="hidden" id="statusFilter" value="all">
-                    </div>
+                    <select id="statusFilter" class="form-select toolbar-select" style="width: 150px;">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
 
                     <a href="add-supplier.php" class="add-supplier-btn text-decoration-none">
                         <i class="bi bi-plus-lg"></i>

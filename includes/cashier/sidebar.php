@@ -6,9 +6,7 @@ $baseUrl = '/SmartInventory/pages/cashier';
 <div class="sidebar" id="sidebar">
 
     <div class="sidebar-logo">
-        <div class="logo-icon">
-            <i class="bi bi-stars"></i>
-        </div>
+
 
         <div class="logo-text">
             <h2>Smart Inventory</h2>
@@ -53,6 +51,13 @@ $baseUrl = '/SmartInventory/pages/cashier';
             </div>
         </a>
 
+        <a href="<?php echo $baseUrl; ?>/report-history.php" class="menu-item <?php echo $activePage === 'report-history' ? 'active' : ''; ?>">
+            <div class="menu-left">
+                <i class="bi bi-clock-history"></i>
+                <span>Report History</span>
+            </div>
+        </a>
+
     </div>
 
     <div class="sidebar-bottom">
@@ -68,10 +73,7 @@ $baseUrl = '/SmartInventory/pages/cashier';
 </div>
         </div>
 
-        <a href="#" class="bottom-link">
-            <i class="bi bi-gear"></i>
-            <span>Settings</span>
-        </a>
+
 
         <a href="/SmartInventory/auth/logout.php" class="bottom-link">
             <i class="bi bi-box-arrow-right"></i>

@@ -1,0 +1,381 @@
+/* css/cashier/report-history.css v2 */
+
+.report-history-page {
+    padding-bottom: 50px;
+}
+
+.report-history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.report-history-head h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 5px;
+}
+
+.report-history-head p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.report-history-head p span {
+    margin: 0 6px;
+    color: #FF7A3D;
+}
+
+/* KPI Cards */
+.report-history-kpi-card {
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    height: 100%;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.report-history-kpi-card:hover {
+    transform: translateY(-3px);
+    border-color: #FF7A3D;
+    box-shadow: 0 8px 24px rgba(255, 122, 61, 0.1);
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+}
+
+.revenue-icon { background: rgba(255, 122, 61, 0.12); color: #FF7A3D; }
+.invoice-icon { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+.today-icon   { background: rgba(234, 179, 8, 0.12); color: #eab308; }
+
+.report-history-kpi-card h5 {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.report-history-kpi-card h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 6px;
+}
+
+.report-history-kpi-card p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Panel */
+.report-history-panel {
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    margin-top: 24px;
+    overflow: hidden;
+}
+
+.report-history-toolbar {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.table-search {
+    position: relative;
+    flex: 1;
+    min-width: 250px;
+}
+
+.table-search i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+}
+
+.table-search input {
+    width: 100%;
+    height: 46px;
+    background: #111827;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 0 16px 0 42px;
+    color: #fff;
+    font-size: 14px;
+}
+
+.table-search input:focus {
+    outline: none;
+    border-color: #FF7A3D;
+    box-shadow: 0 0 0 3px rgba(255, 122, 61, 0.1);
+}
+
+.filter-wrap {
+    position: relative;
+    min-width: 150px;
+}
+
+.filter-wrap i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #FF7A3D;
+    font-size: 15px;
+    z-index: 1;
+}
+
+.toolbar-select {
+    height: 46px;
+    background: #111827;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 0 36px 0 14px;
+    color: #fff;
+    font-size: 14px;
+    appearance: none;
+    cursor: pointer;
+    width: 100%;
+}
+
+.toolbar-select.has-icon {
+    padding-left: 38px;
+}
+
+.toolbar-select:focus {
+    outline: none;
+    border-color: #FF7A3D;
+}
+
+.filter-wrap::after {
+    content: '\F282';
+    font-family: 'bootstrap-icons';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: 12px;
+}
+
+.filter-wrap.readonly-chip {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 122, 61, 0.1);
+    border: 1px solid rgba(255, 122, 61, 0.3);
+    border-radius: 12px;
+    height: 46px;
+    padding: 0 16px 0 38px;
+}
+.filter-wrap.readonly-chip::after { display: none; }
+
+.reset-btn {
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    transition: all 0.2s;
+}
+
+.reset-btn:hover {
+    background: #111827;
+    color: #fff;
+    border-color: #FF7A3D;
+}
+
+.export-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.export-btn {
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.csv-btn {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.csv-btn:hover {
+    background: #10b981;
+    color: #fff;
+}
+
+.pdf-btn {
+    background: rgba(244, 63, 94, 0.1);
+    color: #f43f5e;
+    border: 1px solid rgba(244, 63, 94, 0.2);
+}
+
+.pdf-btn:hover {
+    background: #f43f5e;
+    color: #fff;
+}
+
+/* Table overrides to prevent bootstrap white rows */
+.report-history-table {
+    margin: 0;
+    color: #fff !important;
+}
+
+.report-history-table th {
+    background: rgba(17, 24, 39, 0.5) !important;
+    color: var(--text-muted) !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color) !important;
+    border-top: none !important;
+}
+
+.report-history-table td {
+    padding: 16px 20px;
+    color: #fff !important;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-color) !important;
+    vertical-align: middle;
+    background: transparent !important;
+}
+
+.report-history-table tbody tr {
+    background: transparent !important;
+}
+
+.report-history-table tbody tr:hover td {
+    background: rgba(255, 122, 61, 0.05) !important;
+}
+
+.invoice-id {
+    font-family: monospace;
+    font-size: 14px;
+    color: #FF7A3D !important;
+}
+
+.customer-cell strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.customer-cell small {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.amount-cell {
+    font-weight: 700;
+    color: #FF7A3D !important;
+}
+
+.tag-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.payment-cash { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.payment-bkash { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
+.payment-card { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+.payment-nagad { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+
+.status-paid { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+.status-due { background: rgba(244, 63, 94, 0.1); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.2); }
+.status-partial { background: rgba(234, 179, 8, 0.1); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.2); }
+
+.view-btn {
+    background: rgba(255, 122, 61, 0.1);
+    color: #FF7A3D;
+    border: 1px solid rgba(255, 122, 61, 0.2);
+    width: 100%;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.view-btn:hover {
+    background: #FF7A3D;
+    color: #fff;
+}
+
+/* Modal */
+.custom-dark-modal {
+    background: #111827;
+    border: 1px solid var(--border-color);
+}
+.custom-dark-modal .modal-header {
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.02);
+}
+.custom-dark-modal .modal-title {
+    color: #fff;
+    font-weight: 700;
+}
+.custom-dark-modal .btn-secondary {
+    background: #374151;
+    border: none;
+}
+.custom-dark-modal .btn-secondary:hover {
+    background: #4b5563;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .report-history-kpis > .col {
+        width: 50%;
+    }
+}
+
+@media (max-width: 768px) {
+    .report-history-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .table-search { min-width: 100%; }
+    .export-actions { margin-left: 0 !important; width: 100%; }
+    .export-actions .export-btn { flex: 1; justify-content: center; }
+    .report-history-kpis > .col { width: 100%; }
+}

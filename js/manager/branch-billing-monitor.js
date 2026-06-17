@@ -1,36 +1,78 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("billingSearch");
-    const paymentFilter = document.getElementById("paymentFilter");
-    const statusFilter = document.getElementById("statusFilter");
-    const rows = document.querySelectorAll("#billingTableBody tr");
+    const filterForm = document.getElementById("managerBillingFilterForm");
+    const searchInput = document.querySelector(".billing-search-input");
+    const periodSelect = document.getElementById("managerBillingPeriod");
+    const monthInput = document.getElementById("managerBillingSpecificMonth");
+    const yearInput = document.getElementById("managerBillingSpecificYear");
 
-    function filterRows() {
-        const searchValue = searchInput ? searchInput.value.toLowerCase().trim() : "";
-        const paymentValue = paymentFilter ? paymentFilter.value.toLowerCase() : "all";
-        const statusValue = statusFilter ? statusFilter.value.toLowerCase() : "all";
+    window.handleManagerBillingPeriodChange = function () {
+        if (!periodSelect || !filterForm) {
+            return;
+        }
 
-        rows.forEach(function (row) {
-            const rowText = row.innerText.toLowerCase();
-            const rowPayment = (row.getAttribute("data-payment") || "").toLowerCase();
-            const rowStatus = (row.getAttribute("data-status") || "").toLowerCase();
+        if (monthInput) {
+            monthInput.style.display = periodSelect.value === "specific_month" ? "" : "none";
+        }
 
-            const matchSearch = rowText.includes(searchValue);
-            const matchPayment = paymentValue === "all" || rowPayment === paymentValue;
-            const matchStatus = statusValue === "all" || rowStatus === statusValue;
+        if (yearInput) {
+            yearInput.style.display = periodSelect.value === "specific_year" ? "" : "none";
+        }
 
-            row.style.display = (matchSearch && matchPayment && matchStatus) ? "" : "none";
+        filterForm.submit();
+    };
+
+    if (searchInput && filterForm) {
+        searchInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                filterForm.submit();
+            }
         });
     }
 
-    if (searchInput) {
-        searchInput.addEventListener("input", filterRows);
-    }
+    const openButtons = document.querySelectorAll(".view-invoice-btn");
+    const closeButtons = document.querySelectorAll(".invoice-modal-close");
+    const overlays = document.querySelectorAll(".invoice-modal-overlay");
 
-    if (paymentFilter) {
-        paymentFilter.addEventListener("change", filterRows);
-    }
+    openButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            const modalId = this.getAttribute("data-modal-id");
+            const modal = document.getElementById(modalId);
 
-    if (statusFilter) {
-        statusFilter.addEventListener("change", filterRows);
-    }
+            if (modal) {
+                modal.classList.add("active");
+                document.body.style.overflow = "hidden";
+            }
+        });
+    });
+
+    closeButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            const modal = this.closest(".invoice-modal-overlay");
+
+            if (modal) {
+                modal.classList.remove("active");
+                document.body.style.overflow = "";
+            }
+        });
+    });
+
+    overlays.forEach(function (overlay) {
+        overlay.addEventListener("click", function (event) {
+            if (event.target === overlay) {
+                overlay.classList.remove("active");
+                document.body.style.overflow = "";
+            }
+        });
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            overlays.forEach(function (overlay) {
+                overlay.classList.remove("active");
+            });
+
+            document.body.style.overflow = "";
+        }
+    });
 });

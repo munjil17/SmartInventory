@@ -1,77 +1,103 @@
 document.addEventListener("DOMContentLoaded", function () {
     const stockTabs = document.querySelectorAll(".stock-tab");
-    const stockPanels = document.querySelectorAll(".stock-content-panel");
+    const stockPanels = document.querySelectorAll(".stock-panel");
+
+    function activatePanel(panelId) {
+        stockTabs.forEach(function (tab) {
+            const isActive = tab.getAttribute("data-panel") === panelId;
+            tab.classList.toggle("active", isActive);
+        });
+
+        stockPanels.forEach(function (panel) {
+            panel.classList.toggle("active", panel.id === panelId);
+        });
+    }
 
     stockTabs.forEach(function (tab) {
         tab.addEventListener("click", function () {
-            const target = this.getAttribute("data-panel");
-
-            stockTabs.forEach(function (btn) {
-                btn.classList.remove("active");
-            });
-
-            stockPanels.forEach(function (panel) {
-                panel.classList.remove("active");
-            });
-
-            this.classList.add("active");
-
-            const targetPanel = document.getElementById(target);
-            if (targetPanel) {
-                targetPanel.classList.add("active");
+            const panelId = tab.getAttribute("data-panel");
+            if (panelId) {
+                activatePanel(panelId);
             }
         });
     });
 
-    function bindSearchOnly(searchSelector, tbodySelector) {
-        const searchInput = document.querySelector(searchSelector);
-        const tbody = document.querySelector(tbodySelector);
+    function getSearchText(row) {
+        return (row.getAttribute("data-search") || row.innerText || "").toLowerCase();
+    }
 
-        if (!searchInput || !tbody) return;
+    function getTableBody(tableId) {
+        const table = document.getElementById(tableId);
+        return table ? table.querySelector("tbody") : null;
+    }
 
-        searchInput.addEventListener("input", function () {
-            const searchValue = this.value.toLowerCase().trim();
-            const rows = tbody.querySelectorAll("tr");
+    function updateNoResults(tbody, visibleCount, hasRealRows) {
+        const noResultRow = tbody.querySelector(".js-no-results");
 
-            rows.forEach(function (row) {
-                const rowText = row.innerText.toLowerCase();
-                row.style.display = rowText.includes(searchValue) ? "" : "none";
-            });
+        if (!noResultRow) {
+            return;
+        }
+
+        noResultRow.classList.toggle("d-none", visibleCount !== 0 || !hasRealRows);
+    }
+
+    function applyTableFilter(tableId) {
+        const tbody = getTableBody(tableId);
+
+        if (!tbody) {
+            return;
+        }
+
+        const searchInput = document.querySelector('.js-stock-search[data-table="' + tableId + '"]');
+        const statusInput = document.querySelector('.js-status-filter[data-table="' + tableId + '"]');
+
+        const searchValue = searchInput ? searchInput.value.toLowerCase().trim() : "";
+        const statusValue = statusInput ? statusInput.value.toLowerCase().trim() : "all";
+
+        const rows = tbody.querySelectorAll(".stock-data-row");
+        let visibleCount = 0;
+        let hasRealRows = rows.length > 0;
+
+        rows.forEach(function (row) {
+            const rowText = getSearchText(row);
+            const rowStatus = (row.getAttribute("data-status") || "").toLowerCase().trim();
+
+            const matchesSearch = rowText.includes(searchValue);
+            const matchesStatus = statusValue === "all" || rowStatus === statusValue;
+
+            const shouldShow = matchesSearch && matchesStatus;
+
+            row.style.display = shouldShow ? "" : "none";
+
+            if (shouldShow) {
+                visibleCount++;
+            }
         });
+
+        updateNoResults(tbody, visibleCount, hasRealRows);
     }
 
-    function bindSearchAndStatus(searchSelector, statusSelector, tbodySelector) {
-        const searchInput = document.querySelector(searchSelector);
-        const statusInput = document.querySelector(statusSelector);
-        const tbody = document.querySelector(tbodySelector);
+    document.querySelectorAll(".js-stock-search").forEach(function (input) {
+        input.addEventListener("input", function () {
+            const tableId = input.getAttribute("data-table");
+            if (tableId) {
+                applyTableFilter(tableId);
+            }
+        });
+    });
 
-        if (!tbody) return;
+    document.querySelectorAll(".js-status-filter").forEach(function (select) {
+        select.addEventListener("change", function () {
+            const tableId = select.getAttribute("data-table");
+            if (tableId) {
+                applyTableFilter(tableId);
+            }
+        });
+    });
 
-        function applyFilter() {
-            const searchValue = searchInput ? searchInput.value.toLowerCase().trim() : "";
-            const statusValue = statusInput ? statusInput.value.toLowerCase() : "all";
-            const rows = tbody.querySelectorAll("tr");
-
-            rows.forEach(function (row) {
-                const rowText = row.innerText.toLowerCase();
-                const rowStatus = (row.getAttribute("data-status") || "").toLowerCase();
-
-                const matchSearch = rowText.includes(searchValue);
-                const matchStatus = statusValue === "all" || rowStatus === statusValue;
-
-                row.style.display = (matchSearch && matchStatus) ? "" : "none";
-            });
+    document.querySelectorAll(".stock-table").forEach(function (table) {
+        if (table.id) {
+            applyTableFilter(table.id);
         }
-
-        if (searchInput) {
-            searchInput.addEventListener("input", applyFilter);
-        }
-
-        if (statusInput) {
-            statusInput.addEventListener("change", applyFilter);
-        }
-    }
-
-    bindSearchOnly("#overviewSearch", "#overviewTableBody");
-    bindSearchAndStatus("#branchSearch", "#branchStatus", "#branchTableBody");
+    });
 });

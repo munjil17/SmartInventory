@@ -1,37 +1,44 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("billingSearch");
-    const branchFilter = document.getElementById("branchFilter");
-    const paymentFilter = document.getElementById("paymentFilter");
-    const statusFilter = document.getElementById("statusFilter");
-    const tableBody = document.getElementById("billingTableBody");
+    const invoiceModal = document.getElementById("invoiceModal");
+    const invoiceModalBody = document.getElementById("invoiceModalBody");
+    let bsModal = null;
 
-    if (!tableBody) return;
-
-    function filterRows() {
-        const searchValue = searchInput ? searchInput.value.toLowerCase().trim() : "";
-        const branchValue = branchFilter ? branchFilter.value.toLowerCase() : "all";
-        const paymentValue = paymentFilter ? paymentFilter.value.toLowerCase() : "all";
-        const statusValue = statusFilter ? statusFilter.value.toLowerCase() : "all";
-
-        const rows = tableBody.querySelectorAll("tr");
-
-        rows.forEach(function (row) {
-            const rowText = row.innerText.toLowerCase();
-            const rowBranch = (row.getAttribute("data-branch") || "").toLowerCase();
-            const rowPayment = (row.getAttribute("data-payment") || "").toLowerCase();
-            const rowStatus = (row.getAttribute("data-status") || "").toLowerCase();
-
-            const matchSearch = rowText.includes(searchValue);
-            const matchBranch = branchValue === "all" || rowBranch === branchValue;
-            const matchPayment = paymentValue === "all" || rowPayment === paymentValue;
-            const matchStatus = statusValue === "all" || rowStatus === statusValue;
-
-            row.style.display = (matchSearch && matchBranch && matchPayment && matchStatus) ? "" : "none";
-        });
+    if (invoiceModal) {
+        bsModal = new bootstrap.Modal(invoiceModal);
     }
 
-    if (searchInput) searchInput.addEventListener("input", filterRows);
-    if (branchFilter) branchFilter.addEventListener("change", filterRows);
-    if (paymentFilter) paymentFilter.addEventListener("change", filterRows);
-    if (statusFilter) statusFilter.addEventListener("change", filterRows);
+    // View Invoice AJAX logic
+    window.viewInvoice = function(invoiceId) {
+        if (!bsModal) return;
+        
+        // Show loading spinner
+        invoiceModalBody.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-info" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>`;
+        
+        bsModal.show();
+
+        fetch(`billing-invoice-details.php?id=${invoiceId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.text();
+            })
+            .then(html => {
+                invoiceModalBody.innerHTML = html;
+            })
+            .catch(error => {
+                console.error("Error fetching invoice details:", error);
+                invoiceModalBody.innerHTML = `
+                    <div class="alert alert-danger" role="alert">
+                        Failed to load invoice details.
+                    </div>`;
+            });
+    };
+
+    // Client-side CSV export removed in favor of robust server-side export.
 });

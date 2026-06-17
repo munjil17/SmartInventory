@@ -37,33 +37,4 @@ document.addEventListener("DOMContentLoaded", function () {
         statusFilter.addEventListener("change", filterSuppliers);
     }
 
-    /* Custom Select JS */
-    document.addEventListener('click', function(e) {
-        document.querySelectorAll('.custom-select').forEach(function(cs) {
-            if (!cs.contains(e.target)) cs.classList.remove('open');
-        });
-    });
-
-    document.querySelectorAll('.custom-select-trigger').forEach(function(trigger) {
-        trigger.addEventListener('click', function() {
-            var parent = this.closest('.custom-select');
-            var wasOpen = parent.classList.contains('open');
-            document.querySelectorAll('.custom-select').forEach(function(cs) { cs.classList.remove('open'); });
-            if (!wasOpen) parent.classList.add('open');
-        });
-    });
-
-    document.querySelectorAll('.custom-select-option').forEach(function(opt) {
-        opt.addEventListener('click', function() {
-            var cs = this.closest('.custom-select');
-            var span = cs.querySelector('.custom-select-trigger span');
-            var hidden = cs.querySelector('input[type="hidden"]');
-            cs.querySelectorAll('.custom-select-option').forEach(function(o) { o.classList.remove('selected'); });
-            this.classList.add('selected');
-            hidden.value = this.getAttribute('data-value');
-            span.textContent = this.textContent.trim();
-            cs.classList.remove('open');
-            hidden.dispatchEvent(new Event('change'));
-        });
-    });
 });
